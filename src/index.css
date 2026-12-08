@@ -1,1 +1,1028 @@
 @import "tailwindcss";
+
+/* ==========================================================================
+   LETTERS — DESIGN SYSTEM (Hero + Base Styles)
+   ========================================================================== */
+
+/* Display Font: Amstrong (public/fonts/amstrong.ttf) */
+@font-face {
+  font-family: "Amstrong";
+  src: url("/fonts/amstrong.ttf") format("truetype"), local("Amstrong");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  /* Colors */
+  --color-ink: #111010;
+  --color-paper: #f3efe5;
+  --color-dust: #b6a7a3;
+  --color-water: #858f91;
+  --color-orchid: #a78a96;
+  --color-orchid-hover: #6c4d69;
+  --color-muted: #77716d;
+  --color-border: #d3ccc1;
+
+  /* Typography */
+  --font-brand: "Amstrong", Georgia, serif;
+  --font-display: "Amstrong", Georgia, serif;
+  --font-body: "Lora", Georgia, serif;
+  --font-meta: "Lora", Georgia, serif;
+  --font-script: "Lora", Georgia, serif;
+
+  /* Type Scale */
+  --text-hero: clamp(3.5rem, 8.2vw, 104px);
+  --text-h1: clamp(2.5rem, 5vw, 64px);
+  --text-h2: clamp(1.85rem, 3.2vw, 42px);
+  --text-h3: clamp(1.35rem, 2.2vw, 28px);
+  --text-body: 16px;
+  --text-small: 12px;
+  --text-meta: 10px;
+
+  /* Spacing */
+  --space-xs: 4px;
+  --space-sm: 8px;
+  --space-md: 16px;
+  --space-lg: 24px;
+  --space-xl: 40px;
+  --space-2xl: 64px;
+  --space-3xl: 96px;
+
+  /* Borders */
+  --border-default: 1px solid var(--color-border);
+}
+
+/* ---------- Global reset ---------- */
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+  color: var(--color-ink);
+  font-family: var(--font-body);
+  font-size: var(--text-body);
+  line-height: 1.65;
+
+  /* Global vintage paper background */
+  background-color: var(--color-paper);
+  background-image:
+    linear-gradient(
+      rgba(243, 239, 229, 0.45),
+      rgba(243, 239, 229, 0.5)
+    ),
+    url("/media/paper-texture.jpg");
+  background-position: center top;
+  background-size: cover;
+  background-repeat: no-repeat;
+  background-attachment: fixed;
+  -webkit-font-smoothing: antialiased;
+}
+
+#root {
+  min-height: 100vh;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button {
+  font: inherit;
+}
+
+h1,
+h2,
+h3,
+.font-display,
+.font-brand {
+  font-family: var(--font-display);
+}
+
+.photocopy-grain {
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 240 240' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.88' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.28'/%3E%3C/svg%3E");
+  mix-blend-mode: overlay;
+  pointer-events: none;
+}
+
+/* ---------- Navbar (preserving torn-edgev2.png styles) ---------- */
+
+.navbar {
+  position: absolute;
+  z-index: 10;
+  top: 0;
+  left: 0;
+  width: 100%;
+
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: var(--space-md);
+
+  /* Tighter top/bottom padding makes the header bar shorter */
+  padding: 12px clamp(20px, 7vw, 110px) 8px;
+  color: var(--color-ink);
+
+  background-color: #d8c8b3;
+  background-image: url("/media/paper-texture.jpg");
+  background-position: center top;
+  background-size: cover;
+}
+
+.navbar::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: calc(100% - 2px);
+  width: 100%;
+
+  /* Keeps the hanging strip short while still showing deep teeth */
+  height: clamp(22px, 3vw, 38px);
+
+  background-color: #d8c8b3;
+  background-image: url("/media/paper-texture.jpg");
+  background-position: center top;
+  background-size: cover;
+
+  /* Point to your updated v2 file */
+  -webkit-mask-image: url("/media/torn-edgev2.png");
+  mask-image: url("/media/torn-edgev2.png");
+
+  /* Narrower width (520px) + taller height (95px) makes the rip deeper */
+  -webkit-mask-size: 520px 95px;
+  mask-size: 520px 95px;
+
+  -webkit-mask-repeat: repeat-x;
+  mask-repeat: repeat-x;
+
+  /* Frames just the jagged middle of the PNG and hides excess solid paper */
+  -webkit-mask-position: center center;
+  mask-position: center center;
+
+  transform: scaleY(-1);
+  pointer-events: none;
+}
+
+.navbar-logo {
+  justify-self: start;
+  font-family: var(--font-brand);
+  font-size: clamp(1.7rem, 3vw, 2.5rem);
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: 0.01em;
+}
+
+.navbar-links {
+  justify-self: center;
+  display: flex;
+  gap: clamp(20px, 4vw, 55px);
+  align-items: center;
+
+  font-family: var(--font-meta);
+  font-size: 0.72rem;
+  font-weight: 500;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+
+.navbar-links a {
+  position: relative;
+  padding-bottom: 2px;
+  transition: opacity 0.2s ease;
+}
+
+.navbar-links a:hover {
+  opacity: 0.55;
+}
+
+.navbar-link--active::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 1px;
+  background-color: var(--color-ink);
+}
+
+.navbar-socials {
+  justify-self: end;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.navbar-social-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  transition: color 0.2s ease, opacity 0.2s ease;
+}
+
+.navbar-social-link:hover {
+  color: var(--color-orchid-hover);
+}
+
+/* ---------- Hero (preserving torn-edgev2.png mask + monochrome hero & orchid PNGs) ---------- */
+
+.hero {
+  position: relative;
+  min-height: 390px;
+  height: clamp(410px, 44vw, 500px);
+  overflow: hidden;
+
+  display: flex;
+  align-items: center;
+  padding: 96px clamp(24px, 7vw, 110px) 92px;
+  color: var(--color-paper);
+
+  background-color: var(--color-ink);
+  background-image:
+    radial-gradient(circle at 26% 42%, rgba(255, 255, 255, 0.045), transparent 52%),
+    radial-gradient(circle at 75% 48%, rgba(167, 138, 150, 0.06), transparent 52%),
+    linear-gradient(125deg, #0b0a0a 0%, #141212 48%, #0d0c0c 100%);
+
+  -webkit-mask-image: linear-gradient(#000, #000), url("/media/torn-edgev2.png");
+  mask-image: linear-gradient(#000, #000), url("/media/torn-edgev2.png");
+
+  /* Narrower tile width + taller height exaggerates the peaks and valleys */
+  -webkit-mask-size: 100% 100%, 550px clamp(72px, 8.5vw, 112px);
+  mask-size: 100% 100%, 550px clamp(72px, 8.5vw, 112px);
+
+  /* Pushes excess solid bottom past the edge & prevents any 1px blue line */
+  -webkit-mask-position: top left, center calc(100% + 18px);
+  mask-position: top left, center calc(100% + 18px);
+
+  -webkit-mask-repeat: no-repeat, repeat-x;
+  mask-repeat: no-repeat, repeat-x;
+
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+}
+
+/* Subtle vintage paper creases across the dark hero backdrop */
+.hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  opacity: 0.22;
+  background-image:
+    linear-gradient(132deg, transparent 49.4%, rgba(243, 239, 229, 0.14) 50%, transparent 50.6%),
+    linear-gradient(48deg, transparent 34.6%, rgba(243, 239, 229, 0.09) 35%, transparent 35.4%);
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* Distressed film/scratched paper texture overlay (subtle) */
+.hero-distress {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  pointer-events: none;
+  background-image: url("/media/distressed.jpg");
+  background-size: cover;
+  background-position: right center;
+  background-repeat: no-repeat;
+  transform: scale(1.12);
+  transform-origin: right center;
+  opacity: 0.24;
+  mix-blend-mode: screen;
+  filter: grayscale(100%) contrast(1.9) brightness(0.62);
+}
+
+.hero-grain {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  opacity: 0.35;
+}
+
+/* Singer photograph on the right — monochrome high-contrast faded into #111010 */
+.hero-photo {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: min(58%, 780px);
+  z-index: 2;
+  pointer-events: none;
+}
+
+.hero-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 22%;
+  display: block;
+  -webkit-mask-image: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(0, 0, 0, 0.52) 26%,
+    #000 54%,
+    rgba(0, 0, 0, 0.85) 88%,
+    rgba(0, 0, 0, 0.45) 100%
+  );
+  mask-image: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(0, 0, 0, 0.52) 26%,
+    #000 54%,
+    rgba(0, 0, 0, 0.85) 88%,
+    rgba(0, 0, 0, 0.45) 100%
+  );
+}
+
+/* Primary orchid illustration on the left (orchid_01.png) */
+.hero-orchid {
+  position: absolute;
+  left: clamp(-12px, 1.8vw, 32px);
+  top: 52%;
+  transform: translateY(-50%) rotate(-4deg);
+  width: clamp(160px, 19vw, 280px);
+  z-index: 4;
+  pointer-events: none;
+  opacity: 0.92;
+}
+
+.hero-orchid img {
+  width: 100%;
+  height: auto;
+  display: block;
+  filter: grayscale(100%) contrast(1.38) brightness(1.16)
+    drop-shadow(0 8px 18px rgba(0, 0, 0, 0.75));
+}
+
+/* Secondary orchid illustration accent (orchid_02.png) */
+.hero-orchid-secondary {
+  position: absolute;
+  left: clamp(72px, 10vw, 150px);
+  bottom: clamp(32px, 4.5vw, 62px);
+  transform: rotate(10deg);
+  width: clamp(90px, 10vw, 145px);
+  z-index: 3;
+  pointer-events: none;
+  opacity: 0.36;
+}
+
+.hero-orchid-secondary img {
+  width: 100%;
+  height: auto;
+  display: block;
+  filter: grayscale(100%) contrast(1.3) brightness(1.12)
+    drop-shadow(0 6px 14px rgba(0, 0, 0, 0.65));
+}
+
+.hero-content {
+  position: relative;
+  z-index: 6;
+  margin-left: clamp(110px, 16vw, 220px);
+  max-width: 600px;
+}
+
+.hero-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(3.25rem, 7.6vw, 104px);
+  font-weight: 400;
+  line-height: 0.92;
+  letter-spacing: 0.04em;
+  color: var(--color-paper);
+  text-shadow: 0 3px 20px rgba(0, 0, 0, 0.72);
+}
+
+.hero-eyebrow {
+  margin: 12px 0 0 clamp(8px, 2.4vw, 36px);
+  font-family: var(--font-script);
+  font-style: italic;
+  font-size: clamp(1.05rem, 1.8vw, 1.45rem);
+  line-height: 1.35;
+  color: var(--color-paper);
+  opacity: 0.9;
+}
+
+.hero-tagline {
+  margin: 18px 0 0 clamp(6px, 2vw, 28px);
+  font-family: var(--font-body);
+  font-size: var(--text-small);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--color-dust);
+}
+
+/* ---------- Seamless Paper Sheet & Upcoming Shows Section ---------- */
+
+.shows-torn-wrapper {
+  position: relative;
+  z-index: 10;
+  filter: drop-shadow(0 8px 14px rgba(17, 16, 16, 0.24));
+}
+
+.paper-band {
+  position: relative;
+  background-color: var(--color-paper);
+  background-image:
+    linear-gradient(
+      rgba(243, 239, 229, 0.45),
+      rgba(243, 239, 229, 0.5)
+    ),
+    url("/media/paper-texture.jpg");
+  background-position: center top;
+  background-size: cover;
+  background-repeat: no-repeat;
+
+  /* Same torn-edgev2.png bottom edge as the hero, dividing Shows from the Ocean collage */
+  -webkit-mask-image: linear-gradient(#000, #000), url("/media/torn-edgev2.png");
+  mask-image: linear-gradient(#000, #000), url("/media/torn-edgev2.png");
+  -webkit-mask-size: 100% 100%, 550px clamp(72px, 8.5vw, 112px);
+  mask-size: 100% 100%, 550px clamp(72px, 8.5vw, 112px);
+  -webkit-mask-position: top left, center calc(100% + 18px);
+  mask-position: top left, center calc(100% + 18px);
+  -webkit-mask-repeat: no-repeat, repeat-x;
+  mask-repeat: no-repeat, repeat-x;
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+}
+
+.shows-section {
+  position: relative;
+  z-index: 10;
+  padding: clamp(18px, 3vw, 34px) clamp(20px, 6vw, 96px) clamp(88px, 9.5vw, 126px);
+}
+
+.shows-heading-wrap {
+  max-width: 920px;
+  margin: 0 auto var(--space-md);
+  display: flex;
+  align-items: center;
+  gap: var(--space-lg);
+}
+
+.shows-heading-rule {
+  flex: 1;
+  height: 1px;
+  background-color: rgba(17, 16, 16, 0.32);
+}
+
+.shows-heading {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(1.65rem, 2.8vw, 38px);
+  font-weight: 400;
+  line-height: 1.1;
+  letter-spacing: 0.04em;
+  color: var(--color-ink);
+  text-align: center;
+  white-space: nowrap;
+}
+
+.shows-list {
+  max-width: 720px;
+  margin: 0 auto;
+}
+
+.show-row {
+  display: grid;
+  grid-template-columns: 1fr 1.35fr 1.05fr auto;
+  align-items: center;
+  gap: var(--space-md);
+  padding: 12px 4px;
+  border-bottom: var(--border-default);
+  transition: background-color 0.18s ease;
+}
+
+.show-row:last-child {
+  border-bottom: none;
+}
+
+.show-row:hover {
+  background-color: rgba(167, 138, 150, 0.08);
+}
+
+.show-date {
+  font-family: var(--font-body);
+  font-size: 13px;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--color-ink);
+}
+
+.show-venue {
+  font-family: var(--font-body);
+  font-style: italic;
+  font-size: 15px;
+  color: var(--color-ink);
+}
+
+.show-city {
+  font-family: var(--font-body);
+  font-style: italic;
+  font-size: 15px;
+  color: var(--color-ink);
+}
+
+.show-ticket-link {
+  justify-self: end;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-family: var(--font-body);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--color-ink);
+  border-bottom: 1px solid var(--color-ink);
+  padding-bottom: 1px;
+  transition: color 0.18s ease, border-color 0.18s ease;
+}
+
+.show-ticket-link:hover {
+  color: var(--color-orchid-hover);
+  border-color: var(--color-orchid-hover);
+}
+
+/* ---------- Responsive ---------- */
+
+@media (max-width: 768px) {
+  .navbar {
+    grid-template-columns: auto 1fr;
+    row-gap: 8px;
+  }
+
+  .navbar-links {
+    grid-column: 1 / -1;
+    justify-self: center;
+    gap: 20px;
+  }
+
+  .hero {
+    min-height: 580px;
+    align-items: flex-end;
+    padding: 120px 24px 120px;
+  }
+
+  .hero-photo {
+    width: 100%;
+    opacity: 0.72;
+  }
+
+  .hero-photo img {
+    -webkit-mask-image: linear-gradient(
+      180deg,
+      rgba(0, 0, 0, 0.9) 0%,
+      rgba(0, 0, 0, 0.55) 65%,
+      transparent 100%
+    );
+    mask-image: linear-gradient(
+      180deg,
+      rgba(0, 0, 0, 0.9) 0%,
+      rgba(0, 0, 0, 0.55) 65%,
+      transparent 100%
+    );
+  }
+
+  .hero-orchid {
+    width: 140px;
+    top: 32%;
+    left: -18px;
+    opacity: 0.72;
+  }
+
+  .hero-orchid-secondary {
+    display: none;
+  }
+
+  .hero-content {
+    margin-left: 0;
+  }
+
+  .show-row {
+    grid-template-columns: 1fr auto;
+    gap: 4px 16px;
+    padding: 14px 2px;
+  }
+
+  .show-date {
+    grid-column: 1;
+    font-size: 11px;
+    color: var(--color-muted);
+  }
+
+  .show-venue {
+    grid-column: 1;
+  }
+
+  .show-city {
+    grid-column: 1;
+    font-size: 14px;
+  }
+
+  .show-ticket-link {
+    grid-column: 2;
+    grid-row: 1 / span 3;
+    align-self: center;
+  }
+}
+
+/* ---------- Bottom Water, Lace, Letters Stack & Polaroid Collage ---------- */
+
+.ocean-collage-section {
+  position: relative;
+  z-index: 5;
+  overflow: hidden;
+  margin-top: -68px;
+  background-color: var(--color-water);
+  padding: clamp(104px, 11vw, 148px) clamp(20px, 6vw, 96px) clamp(44px, 5vw, 68px);
+}
+
+.ocean-water-layer {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -175%;
+  bottom: 0;
+  z-index: 1;
+  pointer-events: none;
+  background-image: url("/media/water.png");
+  background-size: cover;
+  background-position: center bottom;
+  background-repeat: no-repeat;
+  filter: saturate(0.8) contrast(1.08) brightness(0.92);
+  opacity: 0.96;
+}
+
+/* Muted plum/orchid purple gradient & color blend on top-left of collage */
+.ocean-purple-wash {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background:
+    radial-gradient(
+      ellipse 52% 68% at 12% 24%,
+      rgba(136, 90, 128, 0.44) 0%,
+      rgba(167, 138, 150, 0.26) 44%,
+      transparent 76%
+    ),
+    linear-gradient(
+      115deg,
+      rgba(116, 76, 112, 0.24) 0%,
+      rgba(167, 138, 150, 0.14) 36%,
+      transparent 66%
+    );
+  mix-blend-mode: color;
+  opacity: 0.82;
+}
+
+.ocean-mist-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background:
+    radial-gradient(
+      ellipse 48% 60% at 15% 22%,
+      rgba(148, 108, 136, 0.26) 0%,
+      rgba(167, 138, 150, 0.14) 48%,
+      transparent 78%
+    ),
+    linear-gradient(
+      180deg,
+      rgba(138, 108, 130, 0.16) 0%,
+      rgba(133, 143, 145, 0.14) 52%,
+      rgba(17, 16, 16, 0.28) 100%
+    );
+}
+
+.ocean-grain {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  opacity: 0.48;
+}
+
+/* Darker, blended lace across bottom-left and trailing into bottom-center */
+.collage-lace-corner {
+  position: absolute;
+  left: -18px;
+  bottom: -24px;
+  width: clamp(270px, 28vw, 390px);
+  z-index: 4;
+  pointer-events: none;
+  opacity: 0.8;
+}
+
+.collage-lace-corner img {
+  width: 100%;
+  height: auto;
+  display: block;
+  transform: scaleY(-1);
+  filter: sepia(0.26) brightness(0.76) contrast(1.1)
+    drop-shadow(0 6px 14px rgba(17, 16, 16, 0.36));
+  -webkit-mask-image: linear-gradient(
+    to top right,
+    #000 58%,
+    rgba(0, 0, 0, 0.65) 80%,
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    to top right,
+    #000 58%,
+    rgba(0, 0, 0, 0.65) 80%,
+    transparent 100%
+  );
+}
+
+.collage-lace-bottom-center {
+  position: absolute;
+  left: clamp(14%, 19vw, 25%);
+  bottom: -58px;
+  width: clamp(250px, 26vw, 370px);
+  z-index: 4;
+  pointer-events: none;
+  opacity: 0.72;
+}
+
+.collage-lace-bottom-center img {
+  width: 100%;
+  height: auto;
+  display: block;
+  transform: scaleY(-1) rotate(-26deg);
+  filter: sepia(0.28) brightness(0.72) contrast(1.1)
+    drop-shadow(0 4px 12px rgba(17, 16, 16, 0.36));
+  -webkit-mask-image: linear-gradient(
+    to top,
+    #000 45%,
+    rgba(0, 0, 0, 0.55) 75%,
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    to top,
+    #000 45%,
+    rgba(0, 0, 0, 0.55) 75%,
+    transparent 100%
+  );
+}
+
+.ocean-collage-grid {
+  position: relative;
+  z-index: 10;
+  max-width: 1180px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: minmax(260px, 0.88fr) minmax(420px, 1.32fr);
+  align-items: center;
+  gap: clamp(24px, 4vw, 56px);
+}
+
+/* Left: letters-stack.png behind larger central orchid */
+.parchment-cluster {
+  position: relative;
+  min-height: 310px;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+}
+
+/* Crops the generous transparent padding of letters-stack.png (3508x4961, bbox 21.1%..73.7% x 20.3%..59.2%) */
+.letters-stack-wrap {
+  position: relative;
+  z-index: 5;
+  margin-left: 4px;
+  width: clamp(240px, 25vw, 325px);
+  aspect-ratio: 1 / 1.05;
+  overflow: visible;
+  transform: rotate(-5deg);
+}
+
+.letters-stack-img {
+  position: absolute;
+  left: -40%;
+  top: -54%;
+  width: 190%;
+  max-width: none;
+  height: auto;
+  display: block;
+  opacity: 0.94;
+  filter: sepia(0.15) brightness(0.89) contrast(0.96) saturate(0.84)
+    drop-shadow(0 12px 24px rgba(17, 16, 16, 0.36));
+}
+
+/* Larger central botanical orchid (orchid_02.png, visible flower on left 56% of canvas) */
+.collage-orchid-accent {
+  position: absolute;
+  right: clamp(-145px, -10vw, -85px);
+  bottom: clamp(-102px, -7.5vw, -64px);
+  width: clamp(320px, 34vw, 450px);
+  z-index: 7;
+  pointer-events: none;
+  transform: rotate(3deg);
+}
+
+.collage-orchid-accent img {
+  width: 100%;
+  height: auto;
+  display: block;
+  filter: grayscale(100%) contrast(1.28) brightness(0.93)
+    drop-shadow(0 6px 14px rgba(17, 16, 16, 0.42));
+}
+
+/* Top-right botanical orchid (orchid_01.png) sitting above the Polaroid */
+.collage-orchid-top-right {
+  position: absolute;
+  right: clamp(-24px, 1.5vw, 32px);
+  top: clamp(22px, 3.2vw, 46px);
+  width: clamp(160px, 17vw, 240px);
+  z-index: 9;
+  pointer-events: none;
+  transform: rotate(12deg);
+  opacity: 0.92;
+}
+
+.collage-orchid-top-right img {
+  width: 100%;
+  height: auto;
+  display: block;
+  filter: grayscale(100%) contrast(1.28) brightness(0.94)
+    drop-shadow(0 6px 14px rgba(17, 16, 16, 0.38));
+}
+
+/* Right: text-tear.png letter card + overlapping color polaroid scaling as one unit */
+.letter-polaroid-cluster {
+  position: relative;
+  container-type: inline-size;
+  width: 100%;
+  max-width: 680px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+}
+
+.torn-letter-card {
+  position: relative;
+  z-index: 5;
+  flex: 0 0 auto;
+  width: 82cqi;
+  min-height: 44cqi;
+  padding: clamp(20px, 6.2cqi, 44px) clamp(56px, 21cqi, 142px) clamp(20px, 6.2cqi, 44px) clamp(18px, 6cqi, 44px);
+  color: var(--color-ink);
+  display: flex;
+  align-items: center;
+}
+
+/* Tightly cropped text-tear.png (1181x640) sitting cleanly behind text and Polaroid */
+.torn-letter-bg-wrap {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  filter: drop-shadow(0 10px 22px rgba(17, 16, 16, 0.34));
+}
+
+.torn-letter-bg-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: fill;
+  opacity: 0.98;
+  filter: brightness(1.06) contrast(0.96) sepia(0.1) saturate(0.92);
+}
+
+.torn-letter-content {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+}
+
+.letter-card-heading {
+  margin: 0 0 clamp(8px, 2.2cqi, 16px);
+  font-family: var(--font-display);
+  font-size: clamp(16px, 5cqi, 34px);
+  font-weight: 400;
+  line-height: 1.08;
+  letter-spacing: 0.03em;
+  color: var(--color-ink);
+}
+
+.letter-card-body {
+  margin: 0 0 clamp(10px, 3cqi, 24px);
+  font-family: var(--font-body);
+  font-size: clamp(11px, 2.35cqi, 15px);
+  line-height: 1.55;
+  color: var(--color-ink);
+}
+
+.letter-learn-more {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-family: var(--font-body);
+  font-size: clamp(9.5px, 1.75cqi, 11.5px);
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--color-ink);
+  border-bottom: 1px solid var(--color-ink);
+  padding-bottom: 2px;
+  transition: color 0.18s ease, border-color 0.18s ease;
+}
+
+.letter-learn-more:hover {
+  color: var(--color-orchid-hover);
+  border-color: var(--color-orchid-hover);
+}
+
+/* Polaroid container matching polaroid.png (482x360) with centered cutout */
+.polaroid-frame-box {
+  position: relative;
+  flex: 0 0 auto;
+  z-index: 8;
+  margin: 0 -21cqi 0 -35cqi;
+  transform: rotate(4deg);
+  width: 74cqi;
+  aspect-ratio: 482 / 360;
+  pointer-events: none;
+  filter: drop-shadow(0 16px 28px rgba(17, 16, 16, 0.42));
+}
+
+.polaroid-photo-window {
+  position: absolute;
+  left: 31.4%;
+  top: 20%;
+  width: 37.2%;
+  height: 51%;
+  overflow: hidden;
+  background-color: #161414;
+  z-index: 1;
+}
+
+.polaroid-band-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 32%;
+  display: block;
+  filter: contrast(1.04) saturate(1.02);
+}
+
+.polaroid-shell-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  z-index: 2;
+}
+
+.collage-unify-vignette {
+  position: absolute;
+  inset: 0;
+  z-index: 12;
+  pointer-events: none;
+  background: radial-gradient(
+    ellipse 85% 90% at 50% 50%,
+    transparent 58%,
+    rgba(17, 16, 16, 0.24) 100%
+  );
+}
+
+@media (max-width: 1060px) {
+  .ocean-collage-grid {
+    grid-template-columns: 1fr;
+    gap: var(--space-xl);
+  }
+
+  .parchment-cluster {
+    justify-content: center;
+  }
+
+  .collage-orchid-accent {
+    right: -10%;
+    bottom: -75px;
+    width: clamp(270px, 48vw, 370px);
+  }
+
+  .collage-lace-bottom-center {
+    left: 22%;
+  }
+
+  .collage-orchid-top-right {
+    width: clamp(120px, 20vw, 165px);
+    top: 42px;
+    right: -12px;
+    opacity: 0.78;
+  }
+}

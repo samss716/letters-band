@@ -1,5 +1,6 @@
-import type { CSSProperties } from "react";
+import { useState, type CSSProperties } from "react";
 import Navbar from "../components/Navbar";
+import OrchidBloom from "../components/OrchidBloom";
 
 interface MemberProfile {
   id: string;
@@ -46,6 +47,8 @@ const BAND_MEMBERS: MemberProfile[] = [
 ];
 
 function About() {
+  const [activeMemberId, setActiveMemberId] = useState<string | null>(null);
+
   return (
     <main className="about-page">
       {/* TOP HERO COLLAGE: Taped Band Photo + Torn About Note */}
@@ -166,31 +169,68 @@ function About() {
             </svg>
 
             <div className="members-frames-row">
-              {BAND_MEMBERS.map((member) => (
-                <figure
-                  key={member.id}
-                  className="member-frame-card"
-                  style={
-                    { "--member-tilt": `${member.tiltDeg}deg` } as CSSProperties
-                  }
-                >
-                  <div className="member-photo-window">
-                    <img
-                      src={member.photo}
-                      alt={`${member.name} — ${member.role}`}
-                      className="member-photo-img"
-                      style={{ objectPosition: member.objectPosition }}
-                    />
-                    <div className="photocopy-grain absolute inset-0" aria-hidden="true" />
-                  </div>
+              {BAND_MEMBERS.map((member, index) => {
+                const isBloomed = activeMemberId === member.id;
 
-                  <img
-                    src="/media/membr-frame_v2.png"
-                    alt=""
-                    className="member-frame-shell"
-                  />
-                </figure>
-              ))}
+                return (
+                  <div
+                    key={member.id}
+                    className={`member-slot${isBloomed ? " member-slot--active" : ""}`}
+                    tabIndex={0}
+                    onMouseEnter={() => setActiveMemberId(member.id)}
+                    onMouseLeave={() =>
+                      setActiveMemberId((curr) => (curr === member.id ? null : curr))
+                    }
+                    onFocus={() => setActiveMemberId(member.id)}
+                    onBlur={() =>
+                      setActiveMemberId((curr) => (curr === member.id ? null : curr))
+                    }
+                    onClick={() =>
+                      setActiveMemberId((curr) =>
+                        curr === member.id ? null : member.id,
+                      )
+                    }
+                    aria-label={`${member.name} — ${member.role}`}
+                  >
+                    {/* Procedural orchid bud above each frame; blooms & reveals name on hover */}
+                    <div className="member-orchid-stage">
+                      <OrchidBloom
+                        bloomed={isBloomed}
+                        seed={0.17 + index * 0.29}
+                      />
+                      <div className="member-bloom-label" aria-hidden={!isBloomed}>
+                        <span className="member-bloom-name">{member.name}</span>
+                      </div>
+                    </div>
+
+                    <figure
+                      className="member-frame-card"
+                      style={
+                        { "--member-tilt": `${member.tiltDeg}deg` } as CSSProperties
+                      }
+                    >
+                      <div className="member-photo-window">
+                        <img
+                          src={member.photo}
+                          alt={`${member.name} — ${member.role}`}
+                          className="member-photo-img"
+                          style={{ objectPosition: member.objectPosition }}
+                        />
+                        <div
+                          className="photocopy-grain absolute inset-0"
+                          aria-hidden="true"
+                        />
+                      </div>
+
+                      <img
+                        src="/media/membr-frame_v2.png"
+                        alt=""
+                        className="member-frame-shell"
+                      />
+                    </figure>
+                  </div>
+                );
+              })}
             </div>
 
             {/* Hand-drawn ink accent marks (right) */}

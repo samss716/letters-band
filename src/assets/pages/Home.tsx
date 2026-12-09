@@ -41,22 +41,18 @@ function Home() {
               <img src="/media/hero.JPG" alt="Letters performing live" />
             </div>
 
-            {/* Botanical orchid illustrations */}
-            <div className="hero-orchid" aria-hidden="true">
-              <img src="/media/orchid_01.png" alt="" />
-            </div>
-            <div className="hero-orchid-secondary" aria-hidden="true">
-              <img src="/media/orchid_02.png" alt="" />
-            </div>
-
             {/* Subtle distressed film/paper texture overlay */}
             <div className="hero-distress" aria-hidden="true" />
             <div className="photocopy-grain hero-grain" aria-hidden="true" />
 
-            {/* Main title */}
-            <div className="hero-content">
-              <h1 className="hero-title">Letters</h1>
-              <p className="hero-eyebrow">Fairytale Emo™</p>
+            {/* Combined inverted Letters logo + orchids replacing left orchids & hero text */}
+            <div className="hero-logo-wrap">
+              <h1 className="sr-only">Letters — Fairytale Emo</h1>
+              <img
+                src="/media/letters-logo-inverted.png"
+                alt="Letters — Denton, TX, Est. 2026"
+                className="hero-logo-inverted"
+              />
             </div>
           </section>
 

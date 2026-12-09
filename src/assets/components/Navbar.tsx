@@ -12,22 +12,36 @@ function Navbar() {
       <nav className="navbar-links" aria-label="Primary navigation">
         <Link
           to="/"
-          className={`navbar-link${pathname === "/" ? " navbar-link--active" : ""}`}
+          className={`navbar-link${
+            pathname === "/" ? " navbar-link--active" : ""
+          }`}
         >
           Home
         </Link>
         <Link
           to="/about"
-          className={`navbar-link${pathname === "/about" ? " navbar-link--active" : ""}`}
+          className={`navbar-link${
+            pathname === "/about" ? " navbar-link--active" : ""
+          }`}
         >
           About
         </Link>
-        <a href="/#music" className="navbar-link">
-          Music
-        </a>
-        <a href="/#shows" className="navbar-link">
+        <Link
+          to="/shows"
+          className={`navbar-link${
+            pathname === "/shows" ? " navbar-link--active" : ""
+          }`}
+        >
           Shows
-        </a>
+        </Link>
+        <Link
+          to="/music"
+          className={`navbar-link${
+            pathname === "/music" ? " navbar-link--active" : ""
+          }`}
+        >
+          Music
+        </Link>
       </nav>
 
       <div className="navbar-socials" aria-label="Social links">

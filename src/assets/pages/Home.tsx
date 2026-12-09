@@ -1,3 +1,4 @@
+import { Link } from "react-router-dom";
 import Navbar from "../components/Navbar";
 import ShowCard, { type ShowItem } from "../components/ShowCard";
 
@@ -54,7 +55,7 @@ function Home() {
 
             {/* Main title */}
             <div className="hero-content">
-              <h1 className="hero-title">LETTERS</h1>
+              <h1 className="hero-title">Letters</h1>
               <p className="hero-eyebrow">Fairytale Emo™</p>
             </div>
           </section>
@@ -68,7 +69,7 @@ function Home() {
             <div className="shows-heading-wrap">
               <span className="shows-heading-rule" aria-hidden="true" />
               <h2 id="shows-heading" className="shows-heading">
-                UPCOMING SHOWS
+                Upcoming Shows
               </h2>
               <span className="shows-heading-rule" aria-hidden="true" />
             </div>
@@ -128,7 +129,7 @@ function Home() {
             <article className="torn-letter-card">
               <div className="torn-letter-bg-wrap" aria-hidden="true">
                 <img
-                  src="/media/text-tear.png"
+                  src="/media/text-tear_v2.png"
                   alt=""
                   className="torn-letter-bg-img"
                 />
@@ -139,9 +140,9 @@ function Home() {
                   A LETTER FROM US
                 </h2>
                 <p className="letter-card-body">We&apos;re LETTERS —</p>
-                <a href="#about" className="letter-learn-more">
+                <Link to="/about" className="letter-learn-more">
                   LEARN MORE <span aria-hidden="true">→</span>
-                </a>
+                </Link>
               </div>
             </article>
 

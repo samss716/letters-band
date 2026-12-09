@@ -358,8 +358,8 @@ h3,
   width: 100%;
   height: auto;
   display: block;
-  filter: grayscale(100%) contrast(1.38) brightness(1.16)
-    drop-shadow(0 8px 18px rgba(0, 0, 0, 0.75));
+  filter: grayscale(100%) brightness(0.76) contrast(2.45)
+    drop-shadow(0 8px 18px rgba(0, 0, 0, 0.85));
 }
 
 /* Secondary orchid illustration accent (orchid_02.png) */
@@ -378,8 +378,8 @@ h3,
   width: 100%;
   height: auto;
   display: block;
-  filter: grayscale(100%) contrast(1.3) brightness(1.12)
-    drop-shadow(0 6px 14px rgba(0, 0, 0, 0.65));
+  filter: grayscale(100%) brightness(0.72) contrast(2.4)
+    drop-shadow(0 6px 14px rgba(0, 0, 0, 0.8));
 }
 
 .hero-content {
@@ -397,7 +397,14 @@ h3,
   line-height: 0.92;
   letter-spacing: 0.04em;
   color: var(--color-paper);
-  text-shadow: 0 3px 20px rgba(0, 0, 0, 0.72);
+  -webkit-text-stroke: 4px #090808;
+  paint-order: stroke fill;
+  text-shadow:
+    -2px -2px 0 #090808,
+    2px -2px 0 #090808,
+    -2px 2px 0 #090808,
+    2px 2px 0 #090808,
+    0 4px 20px rgba(0, 0, 0, 0.85);
 }
 
 .hero-eyebrow {
@@ -833,8 +840,8 @@ h3,
   width: 100%;
   height: auto;
   display: block;
-  filter: grayscale(100%) contrast(1.28) brightness(0.93)
-    drop-shadow(0 6px 14px rgba(17, 16, 16, 0.42));
+  filter: grayscale(100%) brightness(0.56) contrast(2.65)
+    drop-shadow(0 6px 14px rgba(17, 16, 16, 0.45));
 }
 
 /* Top-right botanical orchid (orchid_01.png) sitting above the Polaroid */
@@ -853,8 +860,8 @@ h3,
   width: 100%;
   height: auto;
   display: block;
-  filter: grayscale(100%) contrast(1.28) brightness(0.94)
-    drop-shadow(0 6px 14px rgba(17, 16, 16, 0.38));
+  filter: grayscale(100%) brightness(0.58) contrast(2.6)
+    drop-shadow(0 6px 14px rgba(17, 16, 16, 0.42));
 }
 
 /* Right: text-tear.png letter card + overlapping color polaroid scaling as one unit */
@@ -1024,5 +1031,553 @@ h3,
     top: 42px;
     right: -12px;
     opacity: 0.78;
+  }
+}
+
+/* ==========================================================================
+   ABOUT PAGE
+   ========================================================================== */
+
+.about-page {
+  overflow-x: clip;
+  min-height: 100vh;
+}
+
+/* ---------- About Hero Collage ---------- */
+
+.about-hero {
+  position: relative;
+  z-index: 5;
+  background-color: var(--color-ink);
+  background-image:
+    radial-gradient(circle at 28% 44%, rgba(255, 255, 255, 0.05), transparent 52%),
+    radial-gradient(circle at 78% 48%, rgba(167, 138, 150, 0.08), transparent 54%),
+    linear-gradient(125deg, #0b0a0a 0%, #151313 48%, #0d0c0c 100%);
+  padding: clamp(96px, 9.5vw, 128px) clamp(20px, 5vw, 84px) clamp(56px, 5.2vw, 80px);
+}
+
+.about-hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  opacity: 0.2;
+  background-image:
+    linear-gradient(132deg, transparent 49.4%, rgba(243, 239, 229, 0.14) 50%, transparent 50.6%),
+    linear-gradient(48deg, transparent 34.6%, rgba(243, 239, 229, 0.09) 35%, transparent 35.4%);
+  pointer-events: none;
+  z-index: 1;
+}
+
+.about-hero-distress {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background-image: url("/media/distressed.jpg");
+  background-size: cover;
+  background-position: right center;
+  background-repeat: no-repeat;
+  opacity: 0.24;
+  mix-blend-mode: screen;
+  filter: grayscale(100%) contrast(1.9) brightness(0.62);
+}
+
+.about-hero-grain {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  opacity: 0.35;
+}
+
+.about-hero-orchid-glow {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 8% 86%, rgba(167, 138, 150, 0.24), transparent 32%),
+    radial-gradient(circle at 92% 84%, rgba(167, 138, 150, 0.26), transparent 30%);
+}
+
+.about-hero-grid {
+  position: relative;
+  z-index: 6;
+  max-width: 1260px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: minmax(280px, 1.06fr) minmax(280px, 0.94fr);
+  align-items: center;
+  gap: clamp(28px, 4.5vw, 64px);
+}
+
+/* Left: dramatic top-left orchid + trailing lower-left orchid + taped band frame */
+.about-band-cluster {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.about-orchid-left {
+  position: absolute;
+  left: clamp(-24px, 0vw, 14px);
+  top: clamp(56px, 5.5vw, 84px);
+  width: clamp(185px, 21vw, 315px);
+  z-index: 7;
+  pointer-events: none;
+  transform: rotate(-6deg);
+  opacity: 0.95;
+}
+
+.about-orchid-left img {
+  width: 100%;
+  height: auto;
+  display: block;
+  filter: grayscale(100%) brightness(0.76) contrast(2.45)
+    drop-shadow(0 8px 18px rgba(0, 0, 0, 0.85));
+}
+
+.about-orchid-lower-left {
+  position: absolute;
+  left: clamp(6px, 2.5vw, 48px);
+  bottom: clamp(-12px, 1vw, 18px);
+  width: clamp(115px, 13vw, 185px);
+  z-index: 4;
+  pointer-events: none;
+  transform: rotate(-16deg);
+  opacity: 0.65;
+}
+
+.about-orchid-lower-left img {
+  width: 100%;
+  height: auto;
+  display: block;
+  filter: grayscale(100%) brightness(0.72) contrast(2.4)
+    drop-shadow(0 6px 14px rgba(0, 0, 0, 0.8));
+}
+
+.taped-frame-box {
+  position: relative;
+  z-index: 5;
+  margin: 0;
+  width: clamp(285px, 34vw, 465px);
+  aspect-ratio: 969 / 1200;
+  transform: translateY(24px) rotate(-3deg);
+  filter: drop-shadow(0 18px 34px rgba(0, 0, 0, 0.68));
+}
+
+/* Exact cutout window for taped-frame.png (969x1200) */
+.taped-photo-window {
+  position: absolute;
+  left: 8.1%;
+  top: 11.6%;
+  width: 82.1%;
+  height: 65.2%;
+  overflow: hidden;
+  background-color: #111010;
+  z-index: 1;
+}
+
+.taped-band-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 78%;
+  display: block;
+  filter: grayscale(100%) contrast(1.16) brightness(0.96);
+}
+
+.taped-shell-img {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: block;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.taped-frame-caption {
+  position: absolute;
+  right: 11%;
+  bottom: 10%;
+  z-index: 3;
+  font-family: var(--font-body);
+  font-style: italic;
+  font-size: clamp(12px, 1.2vw, 15px);
+  letter-spacing: 0.03em;
+  color: #3a3430;
+  opacity: 0.85;
+  pointer-events: none;
+}
+
+/* Right: torn parchment About note (text-tear.png) + orchid_02.png */
+.about-note-cluster {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.about-note-card {
+  position: relative;
+  z-index: 5;
+  width: 100%;
+  max-width: 525px;
+  min-height: clamp(275px, 28vw, 360px);
+  padding: clamp(36px, 4.4vw, 52px) clamp(34px, 4.2vw, 52px);
+  color: var(--color-ink);
+  display: flex;
+  align-items: center;
+  transform: translateY(-24px);
+}
+
+.about-note-bg-wrap {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  filter: drop-shadow(0 16px 32px rgba(0, 0, 0, 0.56));
+}
+
+.about-note-bg-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: fill;
+  opacity: 0.98;
+  filter: brightness(1.06) contrast(0.96) sepia(0.1) saturate(0.92);
+}
+
+.about-note-content {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+}
+
+.about-note-title {
+  margin: 0 0 clamp(16px, 2vw, 24px);
+  font-family: var(--font-display);
+  font-size: clamp(2.25rem, 4.2vw, 54px);
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: 0.03em;
+  color: var(--color-ink);
+}
+
+.about-note-body-wrap {
+  display: flex;
+  align-items: stretch;
+  gap: clamp(16px, 2vw, 24px);
+  margin-bottom: clamp(20px, 2.5vw, 28px);
+}
+
+.about-note-rule {
+  width: 1px;
+  flex-shrink: 0;
+  background-color: rgba(17, 16, 16, 0.52);
+}
+
+.about-note-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  font-family: var(--font-body);
+  font-size: clamp(14px, 1.15vw, 15.5px);
+  line-height: 1.65;
+  color: var(--color-ink);
+}
+
+.about-note-copy p {
+  margin: 0;
+}
+
+.about-story-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-body);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--color-ink);
+  border-bottom: 1px solid var(--color-ink);
+  padding-bottom: 2px;
+  transition: color 0.18s ease, border-color 0.18s ease;
+}
+
+.about-story-link:hover {
+  color: var(--color-orchid-hover);
+  border-color: var(--color-orchid-hover);
+}
+
+.about-orchid-right {
+  position: absolute;
+  right: clamp(-68px, -4.8vw, -34px);
+  top: clamp(-46px, -3.8vw, -22px);
+  width: clamp(165px, 18vw, 250px);
+  z-index: 7;
+  pointer-events: none;
+  transform: rotate(8deg);
+}
+
+.about-orchid-right img {
+  width: 100%;
+  height: auto;
+  display: block;
+  filter: grayscale(100%) brightness(0.56) contrast(2.65)
+    drop-shadow(0 6px 14px rgba(17, 16, 16, 0.45));
+}
+
+/* ---------- Wave Divider (waves-continuous.png spanning edge-to-edge) ---------- */
+
+.about-waves-band {
+  position: relative;
+  z-index: 12;
+  width: 100%;
+  height: clamp(145px, 14.5vw, 220px);
+  margin-top: clamp(-142px, -10.5vw, -98px);
+  margin-bottom: clamp(-48px, -4vw, -26px);
+  pointer-events: none;
+}
+
+.about-waves-strip {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: clamp(160px, 15.5vw, 240px);
+  transform: translateY(-50%);
+  background-image: url("/media/waves-continuous.png");
+  background-repeat: no-repeat;
+  background-size: max(100%, 1080px) 100%;
+  background-position: center center;
+  filter: saturate(0.92) contrast(1.04)
+    drop-shadow(0 8px 18px rgba(17, 16, 16, 0.22));
+}
+
+/* ---------- About Members Section ---------- */
+
+.about-members-section {
+  position: relative;
+  z-index: 6;
+  padding: clamp(42px, 5vw, 68px) clamp(20px, 6vw, 96px) clamp(64px, 8vw, 100px);
+}
+
+.about-members-grid {
+  max-width: 1360px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: minmax(240px, 0.72fr) minmax(420px, 1.65fr);
+  align-items: center;
+  gap: clamp(28px, 4.5vw, 56px);
+}
+
+.about-members-heading {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(1.9rem, 3vw, 42px);
+  font-weight: 400;
+  line-height: 1.12;
+  letter-spacing: 0.04em;
+  color: var(--color-ink);
+}
+
+.about-members-rule {
+  display: block;
+  width: min(260px, 100%);
+  height: 1px;
+  margin: 16px 0;
+  background-color: rgba(17, 16, 16, 0.48);
+}
+
+.about-members-copy {
+  margin: 0;
+  max-width: 320px;
+  font-family: var(--font-body);
+  font-size: var(--text-body);
+  line-height: 1.6;
+  color: var(--color-ink);
+}
+
+.about-members-gallery {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.members-burst-accent {
+  width: clamp(36px, 4vw, 52px);
+  height: clamp(42px, 4.6vw, 60px);
+  flex-shrink: 0;
+  color: var(--color-ink);
+  opacity: 0.92;
+}
+
+.members-frames-row {
+  flex: 1 1 auto;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  align-items: center;
+}
+
+@keyframes member-frame-shake {
+  0% {
+    transform: rotate(var(--member-tilt, 0deg)) translateY(0) scale(1);
+  }
+  22% {
+    transform: rotate(calc(var(--member-tilt, 0deg) - 2.6deg)) translateY(-3px) scale(1.03);
+  }
+  45% {
+    transform: rotate(calc(var(--member-tilt, 0deg) + 2.4deg)) translateY(-4px) scale(1.03);
+  }
+  68% {
+    transform: rotate(calc(var(--member-tilt, 0deg) - 1.5deg)) translateY(-3px) scale(1.03);
+  }
+  85% {
+    transform: rotate(calc(var(--member-tilt, 0deg) + 1deg)) translateY(-3px) scale(1.03);
+  }
+  100% {
+    transform: rotate(var(--member-tilt, 0deg)) translateY(-3px) scale(1.03);
+  }
+}
+
+.member-frame-card {
+  position: relative;
+  margin: 0 -4px;
+  aspect-ratio: 3509 / 4963;
+  transform: rotate(var(--member-tilt, 0deg));
+  cursor: pointer;
+  filter: drop-shadow(0 8px 16px rgba(17, 16, 16, 0.22));
+  transition: transform 0.22s ease, filter 0.22s ease;
+}
+
+.member-frame-card:hover {
+  z-index: 4;
+  animation: member-frame-shake 0.42s ease-in-out;
+  transform: rotate(var(--member-tilt, 0deg)) translateY(-3px) scale(1.03);
+  filter: drop-shadow(0 12px 22px rgba(17, 16, 16, 0.3));
+}
+
+/* Exact cutout window for cropped membr-frame.png (788x783) */
+.member-photo-window {
+  position: absolute;
+  left: 7.5%;
+  top: 7.5%;
+  width: 84%;
+  height: 85.5%;
+  overflow: hidden;
+  background-color: rgba(17, 16, 16, 0.14);
+  z-index: 1;
+}
+
+.member-photo-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 25%;
+  display: block;
+  filter: contrast(1.04) saturate(1.04);
+}
+
+.member-photo-placeholder {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  background: radial-gradient(
+    circle at 50% 35%,
+    rgba(133, 143, 145, 0.22),
+    rgba(17, 16, 16, 0.28)
+  );
+  color: rgba(17, 16, 16, 0.34);
+}
+
+.member-photo-placeholder svg {
+  width: 78%;
+  height: 82%;
+  fill: currentColor;
+}
+
+.member-frame-shell {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: block;
+  z-index: 2;
+  pointer-events: none;
+}
+
+/* ---------- About Responsive ---------- */
+
+@media (max-width: 960px) {
+  .about-hero-grid {
+    grid-template-columns: 1fr;
+    gap: var(--space-xl);
+  }
+
+  .about-orchid-left {
+    left: -12px;
+    top: 48px;
+    width: clamp(135px, 24vw, 205px);
+  }
+
+  .about-orchid-lower-left {
+    display: none;
+  }
+
+  .taped-frame-box {
+    transform: translateY(8px) rotate(-3deg);
+  }
+
+  .about-note-card {
+    transform: none;
+  }
+
+  .about-waves-band {
+    margin-top: clamp(-88px, -10vw, -56px);
+  }
+
+  .about-orchid-right {
+    right: -28px;
+    top: -22px;
+    width: clamp(125px, 22vw, 175px);
+  }
+
+  .about-members-grid {
+    grid-template-columns: 1fr;
+    gap: var(--space-xl);
+  }
+
+  .about-members-intro {
+    text-align: center;
+  }
+
+  .about-members-rule {
+    margin: 14px auto;
+  }
+
+  .about-members-copy {
+    margin: 0 auto;
+  }
+}
+
+@media (max-width: 600px) {
+  .members-burst-accent {
+    display: none;
+  }
+
+  .members-frames-row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 4px;
+  }
+
+  .member-frame-card {
+    margin: -6px;
   }
 }

@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 import Navbar from "../components/Navbar";
 import ShowCard, { type ShowItem } from "../components/ShowCard";
+import { useSiteContent, getSiteImageUrl } from "../../hooks/useSiteContent";
 
 const UPCOMING_SHOWS: ShowItem[] = [
   {
@@ -27,6 +28,17 @@ const UPCOMING_SHOWS: ShowItem[] = [
 ];
 
 function Home() {
+  const { siteContent, loading, error } = useSiteContent();
+
+  if (loading) return <p>Loading...</p>;
+
+  if (error) return <p>Unable to load site content.</p>;
+
+  if (!siteContent) return <p>Site content not found.</p>;
+
+  const heroImage = getSiteImageUrl(siteContent.hero_image);
+  const bottomBandImage = getSiteImageUrl(siteContent.band_img_HP);
+
   return (
     <main>
       {/* Continuous paper sheet containing Hero + Upcoming Shows with torn bottom edge */}
@@ -37,8 +49,10 @@ function Home() {
             <Navbar />
 
             {/* Singer photograph on the right */}
-            <div className="hero-photo" aria-hidden="true">
-              <img src="/media/hero.JPG" alt="Letters performing live" />
+            <div className="hero-photo">
+              {heroImage && (
+                <img src={heroImage} alt="Letters performing live" />
+              )}
             </div>
 
             {/* Subtle distressed film/paper texture overlay */}
@@ -133,9 +147,11 @@ function Home() {
 
               <div className="torn-letter-content">
                 <h2 id="letter-heading" className="letter-card-heading">
-                  A LETTER FROM US
+                  {siteContent.hp_text_header}
                 </h2>
-                <p className="letter-card-body">We&apos;re LETTERS —</p>
+
+                <p className="letter-card-body">{siteContent.hp_text_body}</p>
+
                 <Link to="/about" className="letter-learn-more">
                   LEARN MORE <span aria-hidden="true">→</span>
                 </Link>
@@ -145,7 +161,7 @@ function Home() {
             <figure className="polaroid-frame-box">
               <div className="polaroid-photo-window">
                 <img
-                  src="/media/band.JPG"
+                  src={bottomBandImage}
                   alt="Letters band portrait"
                   className="polaroid-band-img"
                 />

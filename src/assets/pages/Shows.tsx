@@ -1,4 +1,5 @@
 import Navbar from "../components/Navbar";
+import { useSiteContent, getSiteImageUrl } from "../../hooks/useSiteContent";
 
 interface ShowListing {
   id: string;
@@ -47,6 +48,18 @@ const SHOW_LISTINGS: ShowListing[] = [
 ];
 
 function Shows() {
+  const { siteContent, loading, error } = useSiteContent();
+
+  if (loading) return <p>Loading...</p>;
+
+  if (error) return <p>Unable to load site content.</p>;
+
+  if (!siteContent) return <p>Site content not found.</p>;
+
+  const showsHeading = siteContent.shws_text_header;
+  const showsBody = siteContent.shws_text_body;
+  const bandImage = getSiteImageUrl(siteContent.band_img_SHWS);
+
   return (
     <main className="show-page">
       {/* TOP DARK COLLAGE HERO + TORN SHOWS CARD */}
@@ -115,7 +128,7 @@ function Shows() {
         <div className="about-waves-strip" />
       </div>
 
-      {/* BOTTOM DARK COLLAGE: Taped band-03 Photocard + Updates Note + Orchid */}
+      {/* BOTTOM DARK COLLAGE: Taped band_03 Photocard + Updates Note + Orchid */}
       <footer
         className="show-bottom-collage"
         aria-label="Show updates and social links"
@@ -124,17 +137,23 @@ function Shows() {
         <div className="photocopy-grain about-hero-grain" aria-hidden="true" />
 
         <div className="show-bottom-grid">
-          {/* Left: band-03.JPG layered inside taped-frame.png */}
+          {/* Left: band_03.JPG layered inside taped-frame.png */}
           <div className="show-taped-wrap">
             <figure className="taped-frame-box show-taped-frame">
-              <div className="taped-photo-window">
+              <div className="taped-photo-window show-taped-window">
                 <img
-                  src="/media/band-03.JPG"
+                  src={bandImage}
+                  alt=""
+                  className="show-band-backdrop"
+                  aria-hidden="true"
+                />
+                <img
+                  src={bandImage}
                   alt="Letters band members performing"
                   className="taped-band-img show-band-img"
                 />
                 <div
-                  className="photocopy-grain absolute inset-0"
+                  className="photocopy-grain absolute inset-0 z-[3]"
                   aria-hidden="true"
                 />
               </div>
@@ -158,11 +177,9 @@ function Shows() {
               </div>
 
               <div className="show-note-content">
-                <h2 className="show-note-heading">Can&apos;t make it?</h2>
+                <h2 className="show-note-heading">{showsHeading}</h2>
                 <span className="show-note-rule" aria-hidden="true" />
-                <p className="show-note-body">
-                  Follow us for updates on new shows, merch drops, and more.
-                </p>
+                <p className="show-note-body">{showsBody}</p>
 
                 <div className="show-note-socials" aria-label="Social links">
                   <a

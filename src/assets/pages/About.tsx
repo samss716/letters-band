@@ -1,6 +1,7 @@
 import { useState, type CSSProperties } from "react";
 import Navbar from "../components/Navbar";
 import OrchidBloom from "../components/OrchidBloom";
+import { useSiteContent, getSiteImageUrl } from "../../hooks/useSiteContent";
 
 interface MemberProfile {
   id: string;
@@ -30,17 +31,17 @@ const BAND_MEMBERS: MemberProfile[] = [
   },
   {
     id: "member-guitar",
-    name: "Bass",
+    name: "Lane",
     role: "Bass",
-    photo: "/media/mem_guitar.JPG",
+    photo: "/media/mem_lane.JPG",
     objectPosition: "center 20%",
     tiltDeg: -2,
   },
   {
     id: "member-drums",
-    name: "Drums",
+    name: "Tobby",
     role: "Drums",
-    photo: "/media/mem_drums.JPG",
+    photo: "/media/mem_tobby.JPG",
     objectPosition: "center 30%",
     tiltDeg: 3,
   },
@@ -48,6 +49,18 @@ const BAND_MEMBERS: MemberProfile[] = [
 
 function About() {
   const [activeMemberId, setActiveMemberId] = useState<string | null>(null);
+
+  const { siteContent, loading, error } = useSiteContent();
+
+  if (loading) return <p>Loading...</p>;
+
+  if (error) return <p>Unable to load site content.</p>;
+
+  if (!siteContent) return <p>Site content not found.</p>;
+
+  const aboutHeading = siteContent.abt_text_header;
+  const aboutBody = siteContent.abt_text_body;
+  const bandImage = getSiteImageUrl(siteContent.band_img_ABT);
 
   return (
     <main className="about-page">
@@ -73,11 +86,17 @@ function About() {
 
             <figure className="taped-frame-box">
               <div className="taped-photo-window">
-                <img
-                  src="/media/band_02.JPG"
-                  alt="Letters band members together"
-                  className="taped-band-img"
-                />
+                {bandImage && (
+                  <img
+                    src={bandImage}
+                    alt="Letters band members together"
+                    className="taped-band-img"
+                    onError={() =>
+                      console.error("About image failed to load:", bandImage)
+                    }
+                  />
+                )}
+
                 <div
                   className="photocopy-grain absolute inset-0"
                   aria-hidden="true"
@@ -109,16 +128,13 @@ function About() {
 
               <div className="about-note-content">
                 <h1 id="about-heading" className="about-note-title">
-                  About
+                  {aboutHeading}
                 </h1>
 
                 <div className="about-note-body-wrap">
                   <span className="about-note-rule" aria-hidden="true" />
                   <div className="about-note-copy">
-                    <p>
-                      We&apos;re LETTERS — an emo rock band from Denton, TX.
-                    </p>
-                    <p>paragraphhh</p>
+                    <p>{aboutBody}</p>
                   </div>
                 </div>
 
@@ -175,15 +191,21 @@ function About() {
                 return (
                   <div
                     key={member.id}
-                    className={`member-slot${isBloomed ? " member-slot--active" : ""}`}
+                    className={`member-slot${
+                      isBloomed ? " member-slot--active" : ""
+                    }`}
                     tabIndex={0}
                     onMouseEnter={() => setActiveMemberId(member.id)}
                     onMouseLeave={() =>
-                      setActiveMemberId((curr) => (curr === member.id ? null : curr))
+                      setActiveMemberId((curr) =>
+                        curr === member.id ? null : curr,
+                      )
                     }
                     onFocus={() => setActiveMemberId(member.id)}
                     onBlur={() =>
-                      setActiveMemberId((curr) => (curr === member.id ? null : curr))
+                      setActiveMemberId((curr) =>
+                        curr === member.id ? null : curr,
+                      )
                     }
                     onClick={() =>
                       setActiveMemberId((curr) =>
@@ -198,7 +220,10 @@ function About() {
                         bloomed={isBloomed}
                         seed={0.17 + index * 0.29}
                       />
-                      <div className="member-bloom-label" aria-hidden={!isBloomed}>
+                      <div
+                        className="member-bloom-label"
+                        aria-hidden={!isBloomed}
+                      >
                         <span className="member-bloom-name">{member.name}</span>
                       </div>
                     </div>
@@ -206,7 +231,9 @@ function About() {
                     <figure
                       className="member-frame-card"
                       style={
-                        { "--member-tilt": `${member.tiltDeg}deg` } as CSSProperties
+                        {
+                          "--member-tilt": `${member.tiltDeg}deg`,
+                        } as CSSProperties
                       }
                     >
                       <div className="member-photo-window">

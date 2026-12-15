@@ -17,6 +17,7 @@ export interface SiteContent {
 
   shws_text_header: string | null;
   shws_text_body: string | null;
+  shws_tagline: string | null;
 
   music_text_header: string | null;
   music_text_body: string | null;

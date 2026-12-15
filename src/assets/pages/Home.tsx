@@ -2,7 +2,9 @@ import { Link } from "react-router-dom";
 import Navbar from "../components/Navbar";
 import ShowCard, { type ShowItem } from "../components/ShowCard";
 import { useSiteContent, getSiteImageUrl } from "../../hooks/useSiteContent";
+import { useShows, formatShowDate } from "../../hooks/useShows";
 
+/* mock data
 const UPCOMING_SHOWS: ShowItem[] = [
   {
     id: "show-1",
@@ -25,19 +27,34 @@ const UPCOMING_SHOWS: ShowItem[] = [
     city: "Burleson, TX",
     ticketUrl: "#shows",
   },
-];
+]; */
 
 function Home() {
+  //show data from hook
+  const {
+    shows: upcomingShows,
+    loading: showsLoading,
+    error: showsError,
+  } = useShows(3);
+
+  //site content
   const { siteContent, loading, error } = useSiteContent();
 
   if (loading) return <p>Loading...</p>;
-
   if (error) return <p>Unable to load site content.</p>;
-
   if (!siteContent) return <p>Site content not found.</p>;
 
   const heroImage = getSiteImageUrl(siteContent.hero_image);
   const bottomBandImage = getSiteImageUrl(siteContent.band_img_HP);
+
+  //databse into ShowCard format
+  const homepageShows: ShowItem[] = upcomingShows.map((show) => ({
+    id: String(show.id),
+    date: formatShowDate(show.date),
+    venue: show.venue,
+    city: `${show.city}, ${show.state}`,
+    ticketUrl: show.ticket_url || "#shows",
+  }));
 
   return (
     <main>
@@ -78,16 +95,26 @@ function Home() {
           >
             <div className="shows-heading-wrap">
               <span className="shows-heading-rule" aria-hidden="true" />
+
               <h2 id="shows-heading" className="shows-heading">
                 Upcoming Shows
               </h2>
+
               <span className="shows-heading-rule" aria-hidden="true" />
             </div>
 
             <div className="shows-list">
-              {UPCOMING_SHOWS.map((show) => (
-                <ShowCard key={show.id} show={show} />
-              ))}
+              {showsLoading ? (
+                <p>Loading upcoming shows...</p>
+              ) : showsError ? (
+                <p>Unable to load upcoming shows.</p>
+              ) : homepageShows.length > 0 ? (
+                homepageShows.map((show) => (
+                  <ShowCard key={show.id} show={show} />
+                ))
+              ) : (
+                <p>No upcoming shows announced yet.</p>
+              )}
             </div>
           </section>
         </div>

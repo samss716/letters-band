@@ -2345,3 +2345,70 @@ h3,
     justify-content: space-between;
   }
 }
+
+/* loading screen */
+
+.loading-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  overflow: hidden;
+  background: #d8c8b3;
+  color: #514333;
+}
+
+.loading-screen > div:first-child {
+  position: absolute;
+  inset: 0;
+}
+
+.loading-content {
+  position: absolute;
+  bottom: 8%;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(380px, 80%);
+  z-index: 2;
+  text-align: center;
+}
+
+.loading-eyebrow {
+  font-size: 10px;
+  letter-spacing: 0.2em;
+  margin-bottom: 8px;
+}
+
+.loading-content h1 {
+  font-family: "Armstrong", serif;
+  font-size: clamp(40px, 7vw, 64px);
+  margin-bottom: 28px;
+}
+
+.loading-progress-info {
+  display: flex;
+  justify-content: space-between;
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  margin-bottom: 8px;
+}
+
+.loading-track {
+  width: 100%;
+  height: 5px;
+  background: rgba(81, 67, 51, 0.2);
+  overflow: hidden;
+  border-radius: 20px;
+}
+
+.loading-fill {
+  height: 100%;
+  background: #514333;
+  transition: width 0.3s ease;
+  border-radius: 20px;
+}
+
+.loading-caption {
+  font-size: 11px;
+  opacity: 0.7;
+  margin-top: 14px;
+}

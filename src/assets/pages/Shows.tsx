@@ -1,64 +1,37 @@
 import Navbar from "../components/Navbar";
 import { useSiteContent, getSiteImageUrl } from "../../hooks/useSiteContent";
-
-interface ShowListing {
-  id: string;
-  date: string;
-  venue: string;
-  city: string;
-  ticketUrl: string;
-}
-
-const SHOW_LISTINGS: ShowListing[] = [
-  {
-    id: "show-1",
-    date: "DEC. 6, 2026",
-    venue: "Austin",
-    city: "AUSTIN, TX",
-    ticketUrl: "#shows",
-  },
-  {
-    id: "show-2",
-    date: "JAN. 08, 2027",
-    venue: "Lou's",
-    city: "DENTON, TX",
-    ticketUrl: "#shows",
-  },
-  {
-    id: "show-3",
-    date: "JAN. 24, 2027",
-    venue: "---",
-    city: "BURLESON, TX",
-    ticketUrl: "#shows",
-  },
-  {
-    id: "show-4",
-    date: "FEB. 14, 2027",
-    venue: "Mohawk Austin",
-    city: "AUSTIN, TX",
-    ticketUrl: "#shows",
-  },
-  {
-    id: "show-5",
-    date: "MAR. 01, 2027",
-    venue: "White Oak Music Hall",
-    city: "HOUSTON, TX",
-    ticketUrl: "#shows",
-  },
-];
+import { useShows, formatShowDate } from "../../hooks/useShows";
 
 function Shows() {
+  // Fetch website content
   const { siteContent, loading, error } = useSiteContent();
 
+  // Fetch up to 5 published upcoming shows
+  const {
+    shows: upcomingShows,
+    loading: showsLoading,
+    error: showsError,
+  } = useShows(5);
+
+  // Keep conditional returns AFTER all hooks
   if (loading) return <p>Loading...</p>;
-
   if (error) return <p>Unable to load site content.</p>;
-
   if (!siteContent) return <p>Site content not found.</p>;
 
+  // Website content
   const showsHeading = siteContent.shws_text_header;
   const showsBody = siteContent.shws_text_body;
+  const showsTag = siteContent.shws_tagline;
   const bandImage = getSiteImageUrl(siteContent.band_img_SHWS);
+
+  // Convert Supabase records into the format used by this page
+  const showListings = upcomingShows.map((show) => ({
+    id: String(show.id),
+    date: formatShowDate(show.date),
+    venue: show.venue,
+    city: `${show.city}, ${show.state}`.toUpperCase(),
+    ticketUrl: show.ticket_url,
+  }));
 
   return (
     <main className="show-page">
@@ -82,7 +55,7 @@ function Shows() {
             </h1>
             <div className="show-subtitle-wrap">
               <span className="show-subtitle-rule" aria-hidden="true" />
-              <p className="show-subtitle">see you there?</p>
+              <p className="show-subtitle">{showsTag}</p>
               <span className="show-subtitle-rule" aria-hidden="true" />
             </div>
           </header>
@@ -98,26 +71,44 @@ function Shows() {
             </div>
 
             <div className="show-track-list" role="list">
-              {SHOW_LISTINGS.map((show) => (
-                <article
-                  key={show.id}
-                  className="show-track-row"
-                  role="listitem"
-                >
-                  <div className="show-track-meta">{show.date}</div>
+              {showsLoading ? (
+                <p>Loading upcoming shows...</p>
+              ) : showsError ? (
+                <p>Unable to load upcoming shows.</p>
+              ) : showListings.length > 0 ? (
+                showListings.map((show) => (
+                  <article
+                    key={show.id}
+                    className="show-track-row"
+                    role="listitem"
+                  >
+                    <div className="show-track-meta">{show.date}</div>
 
-                  <div className="show-track-divider" aria-hidden="true" />
+                    <div className="show-track-divider" aria-hidden="true" />
 
-                  <div className="show-track-info">
-                    <h2 className="show-track-title">{show.venue}</h2>
-                    <span className="show-track-release">{show.city}</span>
-                  </div>
+                    <div className="show-track-info">
+                      <h2 className="show-track-title">{show.venue}</h2>
 
-                  <a href={show.ticketUrl} className="show-listen-btn">
-                    GET TICKETS <span aria-hidden="true">→</span>
-                  </a>
-                </article>
-              ))}
+                      <span className="show-track-release">{show.city}</span>
+                    </div>
+
+                    {show.ticketUrl ? (
+                      <a
+                        href={show.ticketUrl}
+                        className="show-listen-btn"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      >
+                        GET TICKETS <span aria-hidden="true">→</span>
+                      </a>
+                    ) : (
+                      <span className="show-listen-btn">DETAILS SOON</span>
+                    )}
+                  </article>
+                ))
+              ) : (
+                <p>No upcoming shows announced yet.</p>
+              )}
             </div>
           </div>
         </div>

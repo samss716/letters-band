@@ -15,7 +15,7 @@ interface MemberProfile {
 const BAND_MEMBERS: MemberProfile[] = [
   {
     id: "member-lana",
-    name: "Lana",
+    name: "Nana",
     role: "Vocals",
     photo: "/media/mem_lana.JPG",
     objectPosition: "center 38%",
@@ -39,7 +39,7 @@ const BAND_MEMBERS: MemberProfile[] = [
   },
   {
     id: "member-drums",
-    name: "Tobby",
+    name: "Tomas",
     role: "Drums",
     photo: "/media/mem_tobby.JPG",
     objectPosition: "center 30%",

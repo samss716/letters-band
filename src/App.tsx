@@ -1,18 +1,58 @@
+import { useState } from "react";
 import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
+//public pages
 import About from "./assets/pages/About";
 import Home from "./assets/pages/Home";
 import Music from "./assets/pages/Music";
 import Shows from "./assets/pages/Shows";
+import LoadingScreen from "./assets/components/loading/LoadingScreen";
+//admin pages
+import AdminLogin from "./admin/AdminLogin";
+import AccessDenied from "./admin/AccessDenied";
+import RequireAdmin from "./auth/RequireAdmin";
+import AdminDashboard from "./admin/pages/AdminDashboard";
+import AdminLayout from "./admin/AdminLayout";
+import ManageShows from "./admin/pages/ManageShows";
+import ManageContent from "./admin/pages/ManageContent";
+import ManageMedia from "./admin/pages/ManageMedia";
+
+function HomeWithLoader() {
+  const [isLoading, setIsLoading] = useState(true);
+
+  if (isLoading) {
+    return <LoadingScreen onComplete={() => setIsLoading(false)} />;
+  }
+
+  return <Home />;
+}
 
 function App() {
   return (
     <BrowserRouter>
       <Routes>
-        <Route path="/" element={<Home />} />
+        {/* public site */}
+        <Route path="/" element={<HomeWithLoader />} />
+
+        {/*<Route path="/" element={<Home />} />*/}
         <Route path="/about" element={<About />} />
         <Route path="/music" element={<Music />} />
         <Route path="/shows" element={<Shows />} />
 
+        {/* admin auth */}
+        <Route path="/admin/login" element={<AdminLogin />} />
+        <Route path="/admin/access-denied" element={<AccessDenied />} />
+
+        {/* protected admin area */}
+        <Route element={<RequireAdmin />}>
+          <Route path="/admin" element={<AdminLayout />}>
+            <Route index element={<AdminDashboard />} />
+            <Route path="shows" element={<ManageShows />} />
+            <Route path="content" element={<ManageContent />} />
+            <Route path="media" element={<ManageMedia />} />
+          </Route>
+        </Route>
+
+        {/* other routes */}
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </BrowserRouter>

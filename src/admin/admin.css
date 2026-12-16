@@ -561,6 +561,103 @@
   margin: 0 auto;
 }
 
+/* admin to prod toggle */
+
+/* ==========================================================================
+   ADMIN TOPBAR — QUICK NAVIGATION
+   ========================================================================== */
+
+.admin-topbar-heading {
+  min-width: 0;
+}
+
+.admin-topbar-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 24px;
+}
+
+.admin-topbar-shortcuts {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.admin-shortcut-dashboard,
+.admin-shortcut-live {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 9px 13px;
+  border-radius: var(--admin-radius-control);
+  font-family: inherit;
+  font-size: 0.78rem;
+  text-decoration: none;
+  transition:
+    background 0.2s ease,
+    border-color 0.2s ease,
+    color 0.2s ease;
+}
+
+.admin-shortcut-dashboard {
+  color: var(--admin-brown);
+  background: transparent;
+  border: 1px solid var(--admin-border-control);
+}
+
+.admin-shortcut-dashboard:hover {
+  background: var(--admin-surface-hover);
+}
+
+.admin-shortcut-live {
+  color: #fffdf9;
+  background: var(--admin-brown);
+  border: 1px solid var(--admin-brown);
+}
+
+.admin-shortcut-live:hover {
+  background: var(--admin-brown-hover);
+  border-color: var(--admin-brown-hover);
+}
+
+.admin-live-dot {
+  width: 7px;
+  height: 7px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: #a9c99b;
+}
+
+/* Responsive topbar */
+@media (max-width: 900px) {
+  .admin-topbar {
+    align-items: flex-start;
+    flex-direction: column;
+    padding: 22px 24px;
+  }
+
+  .admin-topbar-actions {
+    width: 100%;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 14px;
+  }
+}
+
+@media (max-width: 520px) {
+  .admin-topbar-shortcuts {
+    width: 100%;
+  }
+
+  .admin-shortcut-dashboard,
+  .admin-shortcut-live {
+    flex: 1;
+  }
+}
+
+
 /* ==========================================================================
    DASHBOARD OVERVIEW
    ========================================================================== */
@@ -2421,4 +2518,26 @@
     min-width: 0;
     flex: 1;
   }
+}
+
+/* admin to prod toggle */
+
+.admin-live-site-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 18px;
+  padding: 11px 16px;
+  border: 1px solid rgba(75, 62, 52, 0.25);
+  border-radius: 4px;
+  color: #51443b;
+  background: rgba(255, 255, 255, 0.55);
+  font-size: 13px;
+  text-decoration: none;
+  transition: background 0.2s ease, border-color 0.2s ease;
+}
+
+.admin-live-site-link:hover {
+  background: #fff;
+  border-color: #51443b;
 }

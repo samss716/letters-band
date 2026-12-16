@@ -287,7 +287,7 @@ export default function ManageUsers() {
                 type="text"
                 value={displayName}
                 onChange={(e) => setDisplayName(e.target.value)}
-                placeholder="e.g. Alex Smith"
+                placeholder="e.g. Jane Doe"
                 maxLength={100}
                 required
                 disabled={sendingInvite || !!deletingUserId}
@@ -301,7 +301,7 @@ export default function ManageUsers() {
                 type="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                placeholder="alex@example.com"
+                placeholder="jane@example.com"
                 required
                 disabled={sendingInvite || !!deletingUserId}
               />

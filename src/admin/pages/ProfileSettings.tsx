@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import type { SyntheticEvent } from "react";
 import { supabase } from "../../lib/supabase";
 import { useAuth } from "../../auth/AuthContext";
@@ -6,7 +6,8 @@ import { useAuth } from "../../auth/AuthContext";
 export default function ProfileSettings() {
   const { user, profile, updateDisplayName } = useAuth();
 
-  const [displayName, setDisplayName] = useState(profile?.display_name || "");
+  const [draftDisplayName, setDraftDisplayName] = useState<string | null>(null);
+  const displayName = draftDisplayName ?? profile?.display_name ?? "";
 
   const [savingProfile, setSavingProfile] = useState(false);
   const [profileMessage, setProfileMessage] = useState("");
@@ -18,11 +19,6 @@ export default function ProfileSettings() {
   const [passwordMessage, setPasswordMessage] = useState("");
   const [passwordError, setPasswordError] = useState("");
 
-  // Keep the input synchronized with the latest profile.
-  useEffect(() => {
-    setDisplayName(profile?.display_name || "");
-  }, [profile?.display_name]);
-
   async function handleProfileSubmit(e: SyntheticEvent<HTMLFormElement>) {
     e.preventDefault();
 
@@ -32,6 +28,7 @@ export default function ProfileSettings() {
 
     try {
       await updateDisplayName(displayName);
+      setDraftDisplayName(null);
       setProfileMessage("Your profile has been updated.");
     } catch (error) {
       console.error("Profile update failed:", error);
@@ -122,7 +119,7 @@ export default function ProfileSettings() {
                 id="profile-name"
                 type="text"
                 value={displayName}
-                onChange={(e) => setDisplayName(e.target.value)}
+                onChange={(e) => setDraftDisplayName(e.target.value)}
                 placeholder="Your name"
                 maxLength={60}
                 required

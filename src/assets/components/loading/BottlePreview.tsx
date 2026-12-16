@@ -14,13 +14,7 @@ function BottleModel() {
   // Only use the bottle controller and its children.
   const bottle = useMemo(() => {
     const root = scene.getObjectByName("btl_ctrl");
-
-    if (!root) {
-      console.warn("Could not find btl_ctrl in GLB");
-      return scene.clone(true);
-    }
-
-    return root.clone(true);
+    return (root ?? scene).clone(true);
   }, [scene]);
 
   return (

@@ -1,4 +1,4 @@
-import { Link, Outlet, useLocation } from "react-router-dom";
+import { Outlet, useLocation } from "react-router-dom";
 import AdminSidebar from "./components/AdminSidebar";
 import { useAuth } from "../auth/AuthContext";
 import "./admin.css";

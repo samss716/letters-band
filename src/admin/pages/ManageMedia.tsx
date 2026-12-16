@@ -238,8 +238,11 @@ export default function ManageMedia() {
   }, []);
 
   useEffect(() => {
-    void loadAssets();
-    void loadAssignments();
+    const timer = window.setTimeout(() => {
+      void loadAssets();
+      void loadAssignments();
+    }, 0);
+    return () => window.clearTimeout(timer);
   }, [loadAssets, loadAssignments]);
 
   async function refreshLibrary() {

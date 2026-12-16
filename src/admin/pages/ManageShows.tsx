@@ -48,7 +48,10 @@ export default function ManageShows() {
   }
 
   useEffect(() => {
-    fetchShows();
+    const timer = window.setTimeout(() => {
+      void fetchShows();
+    }, 0);
+    return () => window.clearTimeout(timer);
   }, []);
 
   function updateField<K extends keyof ShowForm>(field: K, value: ShowForm[K]) {

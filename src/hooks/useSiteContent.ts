@@ -74,8 +74,8 @@ export function useSiteContent() {
   return { siteContent, loading, error };
 }
 
-// Converts a stored bucket path into a public image URL
-export function getSiteImageUrl(path: string | null | undefined) {
+// Converts a stored bucket path into a public Storage URL
+function getSiteAssetUrl(path: string | null | undefined) {
   if (!path) return "";
 
   const { data } = supabase.storage
@@ -85,13 +85,5 @@ export function getSiteImageUrl(path: string | null | undefined) {
   return data.publicUrl;
 }
 
-//audio hlper function
-export function getSiteAudioUrl(path: string | null | undefined) {
-  if (!path) return "";
-
-  const { data } = supabase.storage
-    .from("site-images")
-    .getPublicUrl(path);
-
-  return data.publicUrl;
-}
+export const getSiteImageUrl = getSiteAssetUrl;
+export const getSiteAudioUrl = getSiteAssetUrl;

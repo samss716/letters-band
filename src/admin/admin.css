@@ -113,12 +113,14 @@
 
 /* Shared eyebrows */
 .admin-topbar-eyebrow,
+.admin-page-eyebrow,
 .admin-media-eyebrow,
 .admin-users-eyebrow,
 .admin-users-section-label,
 .admin-media-section-label,
 .admin-access-eyebrow,
-.accept-invite-eyebrow {
+.accept-invite-eyebrow,
+.profile-settings-kicker {
   color: var(--admin-eyebrow);
   font-size: 0.68rem;
   font-weight: 700;
@@ -131,7 +133,8 @@
 .admin-users-invite-button,
 .admin-media-assign,
 .admin-login-card button,
-.accept-invite-button {
+.accept-invite-button,
+.profile-settings-actions button {
   padding: 11px 18px;
   border: 1px solid var(--admin-brown);
   border-radius: var(--admin-radius-control);
@@ -153,7 +156,8 @@
 .admin-users-invite-button:hover:not(:disabled),
 .admin-media-assign:hover:not(:disabled),
 .admin-login-card button:hover:not(:disabled),
-.accept-invite-button:hover:not(:disabled) {
+.accept-invite-button:hover:not(:disabled),
+.profile-settings-actions button:hover:not(:disabled) {
   background: var(--admin-brown-hover);
   border-color: var(--admin-brown-hover);
 }
@@ -162,7 +166,8 @@
 .admin-users-invite-button:disabled,
 .admin-media-assign:disabled,
 .admin-login-card button:disabled,
-.accept-invite-button:disabled {
+.accept-invite-button:disabled,
+.profile-settings-actions button:disabled {
   opacity: 0.5;
   cursor: not-allowed;
 }
@@ -180,6 +185,7 @@
   font: inherit;
   font-size: 0.8rem;
   font-weight: 500;
+  text-decoration: none;
   cursor: pointer;
   transition:
     background 0.2s ease,
@@ -209,10 +215,13 @@
 .admin-content-field input,
 .admin-content-field textarea,
 .admin-users-field input,
+.admin-users-role-field select,
+.admin-users-role-control select,
 .admin-media-search,
 .admin-media-card-assignment select,
 .admin-login-card input,
-.accept-invite-field input {
+.accept-invite-field input,
+.profile-settings-field input {
   width: 100%;
   box-sizing: border-box;
   padding: 11px 13px;
@@ -234,7 +243,8 @@
 .admin-users-field input::placeholder,
 .admin-media-search::placeholder,
 .admin-login-card input::placeholder,
-.accept-invite-field input::placeholder {
+.accept-invite-field input::placeholder,
+.profile-settings-field input::placeholder {
   color: #b4a89e;
 }
 
@@ -243,10 +253,13 @@
 .admin-content-field input:focus,
 .admin-content-field textarea:focus,
 .admin-users-field input:focus,
+.admin-users-role-field select:focus,
+.admin-users-role-control select:focus,
 .admin-media-search:focus,
 .admin-media-card-assignment select:focus,
 .admin-login-card input:focus,
-.accept-invite-field input:focus {
+.accept-invite-field input:focus,
+.profile-settings-field input:focus {
   outline: none;
   border-color: var(--admin-focus);
   box-shadow: 0 0 0 3px rgba(167, 138, 123, 0.14);
@@ -266,7 +279,9 @@
 .accept-invite-error,
 .accept-invite-notice,
 .accept-invite-message,
-.admin-error {
+.admin-error,
+.profile-settings-error,
+.profile-settings-success {
   padding: 12px 15px;
   border-radius: var(--admin-radius-control);
   font-size: 0.84rem;
@@ -283,7 +298,8 @@
 .admin-message-success,
 .admin-media-notice,
 .admin-users-notice,
-.accept-invite-notice {
+.accept-invite-notice,
+.profile-settings-success {
   border: 1px solid var(--admin-success-border);
   background: var(--admin-success-bg);
   color: var(--admin-success-text);
@@ -293,7 +309,8 @@
 .admin-media-error,
 .admin-users-error,
 .accept-invite-error,
-.admin-error {
+.admin-error,
+.profile-settings-error {
   border: 1px solid var(--admin-error-border);
   background: var(--admin-error-bg);
   color: var(--admin-error-text);
@@ -584,37 +601,25 @@
   gap: 9px;
 }
 
-.admin-shortcut-dashboard,
 .admin-shortcut-live {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 8px;
-  padding: 9px 13px;
+  padding: 9px 14px;
+  border: 1px solid var(--admin-brown);
   border-radius: var(--admin-radius-control);
+  background: var(--admin-brown);
+  color: #fffdf9;
   font-family: inherit;
   font-size: 0.78rem;
+  font-weight: 600;
   text-decoration: none;
+  white-space: nowrap;
   transition:
     background 0.2s ease,
     border-color 0.2s ease,
     color 0.2s ease;
-}
-
-.admin-shortcut-dashboard {
-  color: var(--admin-brown);
-  background: transparent;
-  border: 1px solid var(--admin-border-control);
-}
-
-.admin-shortcut-dashboard:hover {
-  background: var(--admin-surface-hover);
-}
-
-.admin-shortcut-live {
-  color: #fffdf9;
-  background: var(--admin-brown);
-  border: 1px solid var(--admin-brown);
 }
 
 .admin-shortcut-live:hover {
@@ -651,7 +656,6 @@
     width: 100%;
   }
 
-  .admin-shortcut-dashboard,
   .admin-shortcut-live {
     flex: 1;
   }
@@ -2192,11 +2196,9 @@
   }
 }
 
-/* profile page styling */
-
 /* =========================================
    PROFILE SETTINGS
-========================================= */
+   ========================================= */
 
 .profile-settings-page {
   width: 100%;
@@ -2206,27 +2208,6 @@
 
 .profile-settings-page .admin-page-heading {
   margin-bottom: 30px;
-}
-
-.profile-settings-page .admin-page-heading h2 {
-  margin: 8px 0;
-  color: #453a33;
-  font-size: 1.8rem;
-  font-weight: 600;
-}
-
-.profile-settings-page .admin-page-heading p {
-  margin: 0;
-  color: #91847a;
-  font-size: 0.9rem;
-}
-
-.admin-page-eyebrow,
-.profile-settings-kicker {
-  color: #a18473;
-  font-size: 0.68rem;
-  font-weight: 700;
-  letter-spacing: 0.14em;
 }
 
 .profile-settings-card {
@@ -2256,7 +2237,7 @@
 
 .profile-settings-card-heading p {
   margin: 0;
-  color: #95877d;
+  color: var(--admin-muted);
   font-size: 0.84rem;
   line-height: 1.6;
 }
@@ -2267,10 +2248,10 @@
   place-items: center;
   width: 54px;
   height: 54px;
-  border: 1px solid #dfcfc0;
+  border: 1px solid var(--admin-border-control);
   border-radius: 50%;
-  background: #eee2d5;
-  color: #735d4f;
+  background: var(--admin-surface-hover);
+  color: var(--admin-brown);
   font-size: 1.25rem;
   font-weight: 600;
 }
@@ -2289,38 +2270,19 @@
 }
 
 .profile-settings-field label {
-  color: #594c43;
+  color: var(--admin-label);
   font-size: 0.8rem;
   font-weight: 600;
 }
 
-.profile-settings-field input {
-  box-sizing: border-box;
-  width: 100%;
-  padding: 13px 14px;
-  border: 1px solid #e3d9cf;
-  border-radius: 6px;
-  outline: none;
-  background: #fff;
-  color: #493d35;
-  font: inherit;
-  font-size: 0.88rem;
-  transition: border-color 0.2s ease, box-shadow 0.2s ease;
-}
-
-.profile-settings-field input:focus {
-  border-color: #ad8c79;
-  box-shadow: 0 0 0 3px rgba(173, 140, 121, 0.12);
-}
-
 .profile-settings-field input:disabled {
-  background: #f7f3ee;
-  color: #96897f;
+  background: var(--admin-surface-soft);
+  color: var(--admin-muted);
   cursor: not-allowed;
 }
 
 .profile-settings-hint {
-  color: #a3978d;
+  color: var(--admin-muted);
   font-size: 0.72rem;
   line-height: 1.5;
 }
@@ -2331,48 +2293,13 @@
   margin-top: 26px;
 }
 
-.profile-settings-actions button {
-  padding: 12px 21px;
-  border: 0;
-  border-radius: 6px;
-  background: #59483f;
-  color: #fffdf9;
-  font: inherit;
-  font-size: 0.82rem;
-  font-weight: 600;
-  cursor: pointer;
-  transition: background 0.2s ease, transform 0.2s ease;
-}
-
 .profile-settings-actions button:hover:not(:disabled) {
   transform: translateY(-1px);
-  background: #796254;
-}
-
-.profile-settings-actions button:disabled {
-  opacity: 0.55;
-  cursor: not-allowed;
 }
 
 .profile-settings-error,
 .profile-settings-success {
   margin: 18px 0 0;
-  padding: 12px 14px;
-  border-radius: 6px;
-  font-size: 0.82rem;
-  line-height: 1.5;
-}
-
-.profile-settings-error {
-  border: 1px solid #e8ceca;
-  background: #fbf0ee;
-  color: #994e46;
-}
-
-.profile-settings-success {
-  border: 1px solid #d3e2d0;
-  background: #f1f7ef;
-  color: #52724e;
 }
 
 @media (max-width: 650px) {
@@ -2389,29 +2316,13 @@
   }
 }
 
-
 /* ==========================================================================
-   USERS MANAGEMENT — ROLE CONTROLS
+   USERS MANAGEMENT — ROLE CONTROLS & LIVE SITE LINK
    ========================================================================== */
 
 .admin-users-role-field select,
 .admin-users-role-control select {
-  width: 100%;
-  box-sizing: border-box;
-  padding: 10px 12px;
-  border: 1px solid var(--admin-border-input);
-  border-radius: var(--admin-radius-control);
-  background: var(--admin-input-bg);
-  color: var(--admin-ink);
-  font: inherit;
   font-size: 0.8rem;
-}
-
-.admin-users-role-field select:focus,
-.admin-users-role-control select:focus {
-  outline: none;
-  border-color: var(--admin-focus);
-  box-shadow: 0 0 0 3px rgba(167, 138, 123, 0.14);
 }
 
 .admin-users-role-field small {
@@ -2518,26 +2429,4 @@
     min-width: 0;
     flex: 1;
   }
-}
-
-/* admin to prod toggle */
-
-.admin-live-site-link {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  margin-top: 18px;
-  padding: 11px 16px;
-  border: 1px solid rgba(75, 62, 52, 0.25);
-  border-radius: 4px;
-  color: #51443b;
-  background: rgba(255, 255, 255, 0.55);
-  font-size: 13px;
-  text-decoration: none;
-  transition: background 0.2s ease, border-color 0.2s ease;
-}
-
-.admin-live-site-link:hover {
-  background: #fff;
-  border-color: #51443b;
 }

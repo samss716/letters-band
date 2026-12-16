@@ -1,5 +1,6 @@
 import { Navigate, Outlet } from "react-router-dom";
 import { useAuth } from "./AuthContext";
+import "../admin/admin.css";
 
 export default function RequireAdmin() {
   const { user, profile, authLoading, profileLoading, profileError } =

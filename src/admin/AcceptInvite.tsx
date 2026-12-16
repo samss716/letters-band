@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import type { SyntheticEvent } from "react";
 import { supabase } from "../lib/supabase";
+import "./admin.css";
 
 export default function AcceptInvite() {
   const [checkingSession, setCheckingSession] = useState(true);

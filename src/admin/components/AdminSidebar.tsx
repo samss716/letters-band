@@ -38,7 +38,7 @@ export default function AdminSidebar() {
   return (
     <aside className="admin-sidebar">
       <div className="admin-sidebar-brand">
-        <span className="admin-brand-mark">L.</span>
+        <span className="admin-brand-mark">L</span>
         <div>
           <h2>LETTERS</h2>
           <span>CONTENT MANAGEMENT</span>

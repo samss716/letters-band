@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
 import { useAuth } from "../auth/AuthContext";
+import "./admin.css";
 
 export default function AccessDenied() {
   const { signOut } = useAuth();
@@ -9,8 +10,14 @@ export default function AccessDenied() {
   }
 
   return (
-    <main className="admin-login">
-      <div className="admin-login-card">
+    <main className="admin-login admin-access-page">
+      <div className="admin-login-card admin-access-card">
+        <div className="admin-access-brand">LETTERS</div>
+
+        <span className="admin-access-eyebrow">ADMINISTRATOR ACCESS</span>
+
+        <div className="admin-access-icon">!</div>
+
         <h1>Access restricted</h1>
 
         <p>
@@ -22,9 +29,11 @@ export default function AccessDenied() {
           If you believe this is a mistake, contact the website administrator.
         </p>
 
-        <button onClick={handleSignOut}>Sign out</button>
+        <div className="admin-access-actions">
+          <button onClick={handleSignOut}>Sign out</button>
 
-        <Link to="/">Return to website</Link>
+          <Link to="/">Return to website</Link>
+        </div>
       </div>
     </main>
   );

@@ -9,12 +9,17 @@ import LoadingScreen from "./assets/components/loading/LoadingScreen";
 //admin pages
 import AdminLogin from "./admin/AdminLogin";
 import AccessDenied from "./admin/AccessDenied";
+import AcceptInvite from "./admin/AcceptInvite";
+
 import RequireAdmin from "./auth/RequireAdmin";
+import RequireSuperAdmin from "./auth/RequireSuperAdmin";
+
 import AdminDashboard from "./admin/pages/AdminDashboard";
 import AdminLayout from "./admin/AdminLayout";
 import ManageShows from "./admin/pages/ManageShows";
 import ManageContent from "./admin/pages/ManageContent";
 import ManageMedia from "./admin/pages/ManageMedia";
+import ManageUsers from "./admin/pages/ManageUsers";
 
 function HomeWithLoader() {
   const [isLoading, setIsLoading] = useState(true);
@@ -42,6 +47,9 @@ function App() {
         <Route path="/admin/login" element={<AdminLogin />} />
         <Route path="/admin/access-denied" element={<AccessDenied />} />
 
+        {/* admin invite acceptance */}
+        <Route path="/admin/accept-invite" element={<AcceptInvite />} />
+
         {/* protected admin area */}
         <Route element={<RequireAdmin />}>
           <Route path="/admin" element={<AdminLayout />}>
@@ -49,6 +57,10 @@ function App() {
             <Route path="shows" element={<ManageShows />} />
             <Route path="content" element={<ManageContent />} />
             <Route path="media" element={<ManageMedia />} />
+
+            {/* super admin only routes */}
+            <Route element={<RequireSuperAdmin />}></Route>
+            <Route path="users" element={<ManageUsers />} />
           </Route>
         </Route>
 

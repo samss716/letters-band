@@ -16,6 +16,7 @@ import RequireSuperAdmin from "./auth/RequireSuperAdmin";
 
 import AdminDashboard from "./admin/pages/AdminDashboard";
 import AdminLayout from "./admin/AdminLayout";
+import ProfileSettings from "./admin/pages/ProfileSettings";
 import ManageShows from "./admin/pages/ManageShows";
 import ManageContent from "./admin/pages/ManageContent";
 import ManageMedia from "./admin/pages/ManageMedia";
@@ -53,14 +54,17 @@ function App() {
         {/* protected admin area */}
         <Route element={<RequireAdmin />}>
           <Route path="/admin" element={<AdminLayout />}>
+            {/* admin dashboard and pages */}
             <Route index element={<AdminDashboard />} />
             <Route path="shows" element={<ManageShows />} />
             <Route path="content" element={<ManageContent />} />
             <Route path="media" element={<ManageMedia />} />
+            <Route path="profile" element={<ProfileSettings />} />
 
-            {/* super admin only routes */}
-            <Route element={<RequireSuperAdmin />}></Route>
-            <Route path="users" element={<ManageUsers />} />
+            {/* admin-only user management */}
+            <Route element={<RequireSuperAdmin />}>
+              <Route path="users" element={<ManageUsers />} />
+            </Route>
           </Route>
         </Route>
 

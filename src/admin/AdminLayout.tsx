@@ -9,6 +9,7 @@ const pageTitles: Record<string, string> = {
   "/admin/content": "Site Content",
   "/admin/media": "Media Library",
   "/admin/users": "Users",
+  "/admin/profile": "Profile Settings",
 };
 
 export default function AdminLayout() {

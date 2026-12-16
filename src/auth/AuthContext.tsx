@@ -23,7 +23,7 @@ export interface Profile {
 }
 
 // --------------------------------------------------
-// 2. Define what AuthContext will provide
+// 2. Define AuthContext
 // --------------------------------------------------
 
 interface AuthContextType {
@@ -37,17 +37,15 @@ interface AuthContextType {
   isAdmin: boolean;
   canManageContent: boolean;
 
+  refreshProfile: () => Promise<void>;
+  updateDisplayName: (displayName: string) => Promise<void>;
   signOut: () => Promise<void>;
 }
-
-// --------------------------------------------------
-// 3. Create the context
-// --------------------------------------------------
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 // --------------------------------------------------
-// 4. AuthProvider
+// 3. AuthProvider
 // --------------------------------------------------
 
 export function AuthProvider({ children }: { children: ReactNode }) {
@@ -60,7 +58,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const user = session?.user ?? null;
 
-  // Listen for login, logout, and session changes.
+  // Listen for authentication changes.
   useEffect(() => {
     const {
       data: { subscription },
@@ -69,12 +67,38 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setAuthLoading(false);
     });
 
-    return () => {
-      subscription.unsubscribe();
-    };
+    return () => subscription.unsubscribe();
   }, []);
 
-  // Fetch the matching profile whenever the Auth user changes.
+  // Fetch the current user's profile.
+  async function refreshProfile() {
+    if (!user) {
+      setProfile(null);
+      setProfileError(null);
+      return;
+    }
+
+    setProfileLoading(true);
+    setProfileError(null);
+
+    const { data, error } = await supabase
+      .from("profiles")
+      .select("id, email, display_name, role")
+      .eq("id", user.id)
+      .maybeSingle();
+
+    if (error) {
+      console.error("Error fetching profile:", error);
+      setProfileError(error.message);
+      setProfile(null);
+    } else {
+      setProfile(data as Profile | null);
+    }
+
+    setProfileLoading(false);
+  }
+
+  // Fetch profile whenever the authenticated user changes.
   useEffect(() => {
     let cancelled = false;
 
@@ -109,14 +133,40 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setProfileLoading(false);
     }
 
-    fetchProfile();
+    void fetchProfile();
 
     return () => {
       cancelled = true;
     };
   }, [user]);
 
-  // Sign out of Supabase Auth.
+  // Update the current user's display name.
+  async function updateDisplayName(displayName: string) {
+    if (!user) {
+      throw new Error("You must be signed in to update your profile.");
+    }
+
+    const cleanedName = displayName.trim();
+
+    if (!cleanedName) {
+      throw new Error("Please enter a display name.");
+    }
+
+    const { data, error } = await supabase
+      .from("profiles")
+      .update({ display_name: cleanedName })
+      .eq("id", user.id)
+      .select("id, email, display_name, role")
+      .single();
+
+    if (error) {
+      throw error;
+    }
+
+    setProfile(data as Profile);
+  }
+
+  // Sign out.
   async function signOut() {
     const { error } = await supabase.auth.signOut();
 
@@ -125,7 +175,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   }
 
-  // Determine permissions based on the profile role.
+  // Permissions.
   const isAdmin = profile?.role === "admin";
 
   const canManageContent =
@@ -144,6 +194,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         isAdmin,
         canManageContent,
 
+        refreshProfile,
+        updateDisplayName,
         signOut,
       }}
     >
@@ -153,7 +205,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 }
 
 // --------------------------------------------------
-// 5. Custom hook for accessing authentication
+// 4. Custom hook
 // --------------------------------------------------
 
 export function useAuth() {

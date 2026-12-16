@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, Navigate, useNavigate } from "react-router-dom";
 import { useAuth } from "../auth/AuthContext";
 import { supabase } from "../lib/supabase";
 import "./admin.css";
@@ -13,12 +13,13 @@ export default function AdminLogin() {
   const [error, setError] = useState("");
   const [submitting, setSubmitting] = useState(false);
 
-  // Already signed in? Send authorized users to dashboard.
+  // Already signed in? Redirect declaratively instead of navigating during render.
   if (!authLoading && !profileLoading && user && profile) {
     if (profile.role === "admin" || profile.role === "editor") {
-      navigate("/admin", { replace: true });
-    } else if (profile.role === "pending") {
-      navigate("/admin/access-denied", { replace: true });
+      return <Navigate to="/admin" replace />;
+    }
+    if (profile.role === "pending") {
+      return <Navigate to="/admin/access-denied" replace />;
     }
   }
 
@@ -58,6 +59,7 @@ export default function AdminLogin() {
           <input
             id="email"
             type="email"
+            autoComplete="email"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             placeholder="Your email"
@@ -68,6 +70,7 @@ export default function AdminLogin() {
           <input
             id="password"
             type="password"
+            autoComplete="current-password"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             placeholder="Your password"

@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useState } from "react";
 import type { SubmitEvent } from "react";
-import { Trash2 } from "lucide-react";
+import { Shield, Trash2, UserPlus } from "lucide-react";
 import { supabase } from "../../lib/supabase";
+import { useAuth } from "../../auth/AuthContext";
 
 type UserRole = "admin" | "editor" | "pending";
 
@@ -14,24 +15,36 @@ interface Profile {
 }
 
 export default function ManageUsers() {
+  const { user: currentUser } = useAuth();
+
   const [users, setUsers] = useState<Profile[]>([]);
   const [loadingUsers, setLoadingUsers] = useState(true);
+
   const [sendingInvite, setSendingInvite] = useState(false);
-  const [deletingUserId, setDeletingUserId] = useState<string | null>(null);
+  const [activeActionId, setActiveActionId] = useState<string | null>(null);
 
   const [displayName, setDisplayName] = useState("");
   const [email, setEmail] = useState("");
+  const [inviteRole, setInviteRole] = useState<"admin" | "editor">("editor");
+
+  const [selectedRoles, setSelectedRoles] = useState<
+    Record<string, "admin" | "editor">
+  >({});
 
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
+
+  const isBusy = sendingInvite || activeActionId !== null;
 
   // =========================================
   // LOAD USERS
   // =========================================
 
-  const loadUsers = useCallback(async () => {
+  const loadUsers = useCallback(async (clearError = true) => {
     setLoadingUsers(true);
-    setError("");
+    if (clearError) {
+      setError("");
+    }
 
     const { data, error: fetchError } = await supabase
       .from("profiles")
@@ -43,14 +56,32 @@ export default function ManageUsers() {
       setError(`Unable to load users: ${fetchError.message}`);
       setUsers([]);
     } else {
-      setUsers((data ?? []) as Profile[]);
+      const profiles = (data ?? []) as Profile[];
+
+      setUsers(profiles);
+
+      // Only active admins and editors can have editable role selections.
+      // Pending users are intentionally excluded.
+      const activeProfiles = profiles.filter(
+        (profile): profile is Profile & { role: "admin" | "editor" } =>
+          profile.role === "admin" || profile.role === "editor",
+      );
+
+      setSelectedRoles(
+        Object.fromEntries(
+          activeProfiles.map((profile) => [profile.id, profile.role] as const),
+        ),
+      );
     }
 
     setLoadingUsers(false);
   }, []);
 
   useEffect(() => {
-    void loadUsers();
+    const timer = window.setTimeout(() => {
+      void loadUsers();
+    }, 0);
+    return () => window.clearTimeout(timer);
   }, [loadUsers]);
 
   // =========================================
@@ -66,7 +97,7 @@ export default function ManageUsers() {
   }
 
   // =========================================
-  // READ EDGE FUNCTION ERROR
+  // READ EDGE FUNCTION ERRORS
   // =========================================
 
   async function getFunctionErrorMessage(
@@ -84,20 +115,20 @@ export default function ManageUsers() {
         }
       }
     } catch {
-      // Use the original error message if the response isn't JSON.
+      // Fall back to the original error message.
     }
 
     return functionError.message || fallback;
   }
 
   // =========================================
-  // INVITE EDITOR
+  // INVITE USER
   // =========================================
 
-  async function inviteEditor(e: SubmitEvent<HTMLFormElement>) {
+  async function inviteUser(e: SubmitEvent<HTMLFormElement>) {
     e.preventDefault();
 
-    if (sendingInvite || deletingUserId) return;
+    if (isBusy) return;
 
     setError("");
     setNotice("");
@@ -119,6 +150,7 @@ export default function ManageUsers() {
           body: {
             email: cleanEmail,
             display_name: cleanName,
+            role: inviteRole,
           },
         },
       );
@@ -136,14 +168,17 @@ export default function ManageUsers() {
         throw new Error(data?.error || "The invitation could not be sent.");
       }
 
-      setNotice(data.message || `Invitation sent to ${cleanEmail}.`);
+      setNotice(
+        data.message || `Invitation sent to ${cleanEmail} as ${inviteRole}.`,
+      );
 
       setDisplayName("");
       setEmail("");
+      setInviteRole("editor");
 
       await loadUsers();
     } catch (inviteError) {
-      console.error("Editor invitation failed:", inviteError);
+      console.error("Invitation failed:", inviteError);
 
       setError(
         inviteError instanceof Error
@@ -156,35 +191,120 @@ export default function ManageUsers() {
   }
 
   // =========================================
-  // DELETE PENDING INVITATION
+  // CHANGE USER ROLE
   // =========================================
 
-  async function deleteEditorInvite(user: Profile) {
-    if (user.role !== "pending") {
-      setError("Only pending invitations can be deleted.");
+  async function changeUserRole(profile: Profile) {
+    if (
+      profile.role === "pending" ||
+      profile.id === currentUser?.id ||
+      isBusy
+    ) {
       return;
     }
 
-    if (sendingInvite || deletingUserId) return;
+    const newRole = selectedRoles[profile.id];
+
+    if (!newRole || newRole === profile.role) return;
 
     const confirmed = window.confirm(
-      `Are you sure you want to delete the pending invitation for ${
-        user.email || user.display_name || "this user"
-      }?\n\nThis removes the account so you can send a new invitation to the same email address.`,
+      `Change ${profile.display_name || profile.email || "this user"} from ${
+        profile.role
+      } to ${newRole}?\n\n${
+        newRole === "admin"
+          ? "They will gain access to user management and administrator features."
+          : "They will lose administrator access and retain content-management access."
+      }`,
     );
 
     if (!confirmed) return;
 
     setError("");
     setNotice("");
-    setDeletingUserId(user.id);
+    setActiveActionId(profile.id);
+
+    try {
+      const { data, error: roleError } = await supabase.functions.invoke(
+        "manage-user-function",
+        {
+          body: {
+            user_id: profile.id,
+            new_role: newRole,
+          },
+        },
+      );
+
+      if (roleError) {
+        throw new Error(
+          await getFunctionErrorMessage(
+            roleError,
+            "Unable to update this user's role.",
+          ),
+        );
+      }
+
+      if (!data?.success) {
+        throw new Error(data?.error || "Unable to update this user's role.");
+      }
+
+      setNotice(
+        data.message ||
+          `${profile.display_name || "User"} is now an ${newRole}.`,
+      );
+
+      await loadUsers();
+    } catch (roleError) {
+      console.error("Role update failed:", roleError);
+
+      setError(
+        roleError instanceof Error
+          ? roleError.message
+          : "An unexpected error occurred while changing the role.",
+      );
+
+      await loadUsers(false);
+    } finally {
+      setActiveActionId(null);
+    }
+  }
+
+  // =========================================
+  // DELETE EDITOR OR PENDING USER
+  // =========================================
+
+  async function deleteUser(profile: Profile) {
+    if (profile.role === "admin") {
+      setError(
+        "Administrator accounts cannot be deleted directly. Demote the account to editor first.",
+      );
+      return;
+    }
+
+    if (isBusy) return;
+
+    const isPending = profile.role === "pending";
+    const description = profile.email || profile.display_name || "this user";
+
+    const confirmed = window.confirm(
+      `Are you sure you want to delete ${description}?\n\n${
+        isPending
+          ? "This removes the pending invitation and account."
+          : "This permanently removes the editor's account and access to the admin dashboard."
+      }\n\nThis action cannot be undone.`,
+    );
+
+    if (!confirmed) return;
+
+    setError("");
+    setNotice("");
+    setActiveActionId(profile.id);
 
     try {
       const { data, error: deleteError } = await supabase.functions.invoke(
         "delete-editor-invite",
         {
           body: {
-            user_id: user.id,
+            user_id: profile.id,
           },
         },
       );
@@ -193,33 +313,28 @@ export default function ManageUsers() {
         throw new Error(
           await getFunctionErrorMessage(
             deleteError,
-            "Unable to delete this invitation.",
+            "Unable to delete this account.",
           ),
         );
       }
 
       if (!data?.success) {
-        throw new Error(data?.error || "Unable to delete this invitation.");
+        throw new Error(data?.error || "Unable to delete this account.");
       }
 
-      setNotice(
-        data.message ||
-          `The pending invitation for ${
-            user.email || "this user"
-          } was deleted.`,
-      );
+      setNotice(data.message || `${description} was successfully deleted.`);
 
       await loadUsers();
     } catch (deleteError) {
-      console.error("Invitation deletion failed:", deleteError);
+      console.error("Account deletion failed:", deleteError);
 
       setError(
         deleteError instanceof Error
           ? deleteError.message
-          : "An unexpected error occurred while deleting the invitation.",
+          : "An unexpected error occurred while deleting this account.",
       );
     } finally {
-      setDeletingUserId(null);
+      setActiveActionId(null);
     }
   }
 
@@ -242,7 +357,7 @@ export default function ManageUsers() {
           type="button"
           className="admin-users-refresh"
           onClick={() => void loadUsers()}
-          disabled={loadingUsers || sendingInvite || !!deletingUserId}
+          disabled={loadingUsers || isBusy}
         >
           ↻ {loadingUsers ? "Loading..." : "Refresh"}
         </button>
@@ -268,56 +383,81 @@ export default function ManageUsers() {
         <div className="admin-users-panel-heading">
           <div>
             <span className="admin-users-section-label">NEW ACCOUNT</span>
-            <h3>Invite an editor</h3>
+            <h3>Invite a user</h3>
             <p>
-              Send an invitation to someone who needs access to manage website
-              content.
+              Invite someone to help manage the Letters website. Choose their
+              access level before sending the invitation.
             </p>
           </div>
 
-          <span className="admin-users-panel-icon">✉</span>
+          <span className="admin-users-panel-icon">
+            <UserPlus size={20} />
+          </span>
         </div>
 
-        <form onSubmit={inviteEditor} className="admin-users-form">
+        <form onSubmit={inviteUser} className="admin-users-form">
           <div className="admin-users-form-row">
             <div className="admin-users-field">
-              <label htmlFor="editor-name">Display name</label>
+              <label htmlFor="invite-name">Display name</label>
               <input
-                id="editor-name"
+                id="invite-name"
                 type="text"
                 value={displayName}
                 onChange={(e) => setDisplayName(e.target.value)}
                 placeholder="e.g. Jane Doe"
                 maxLength={100}
                 required
-                disabled={sendingInvite || !!deletingUserId}
+                disabled={isBusy}
               />
             </div>
 
             <div className="admin-users-field">
-              <label htmlFor="editor-email">Email address</label>
+              <label htmlFor="invite-email">Email address</label>
               <input
-                id="editor-email"
+                id="invite-email"
                 type="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="jane@example.com"
                 required
-                disabled={sendingInvite || !!deletingUserId}
+                disabled={isBusy}
               />
             </div>
           </div>
 
+          <div className="admin-users-field admin-users-role-field">
+            <label htmlFor="invite-role">Account role</label>
+
+            <select
+              id="invite-role"
+              value={inviteRole}
+              onChange={(e) =>
+                setInviteRole(e.target.value as "admin" | "editor")
+              }
+              disabled={isBusy}
+            >
+              <option value="editor">Editor — manage website content</option>
+              <option value="admin">
+                Administrator — manage content and users
+              </option>
+            </select>
+
+            <small>
+              Administrators can invite users and manage account roles. Editors
+              can manage website content only.
+            </small>
+          </div>
+
           <div className="admin-users-invite-footer">
             <p>
-              Invited users will receive an email from Supabase to accept their
-              invitation and set up access.
+              The invited user will receive an email from Supabase to accept the
+              invitation and set up their account.
             </p>
 
             <button
               type="submit"
               className="admin-users-invite-button"
-              disabled={sendingInvite || !!deletingUserId}
+              disabled={isBusy}
             >
               {sendingInvite ? "Sending invitation..." : "Send invitation"}
               {!sendingInvite && <span> ↗</span>}
@@ -357,64 +497,147 @@ export default function ManageUsers() {
               </thead>
 
               <tbody>
-                {users.map((user) => (
-                  <tr key={user.id}>
-                    <td>
-                      <div className="admin-users-user-cell">
-                        <div className="admin-users-avatar">
-                          {(user.display_name || user.email || "?")
-                            .charAt(0)
-                            .toUpperCase()}
+                {users.map((profile) => {
+                  const isCurrentUser = profile.id === currentUser?.id;
+                  const isPending = profile.role === "pending";
+                  const isAdmin = profile.role === "admin";
+                  const isEditor = profile.role === "editor";
+                  const isWorking = activeActionId === profile.id;
+
+                  return (
+                    <tr key={profile.id}>
+                      <td>
+                        <div className="admin-users-user-cell">
+                          <div className="admin-users-avatar">
+                            {(profile.display_name || profile.email || "?")
+                              .charAt(0)
+                              .toUpperCase()}
+                          </div>
+
+                          <div className="admin-users-user-info">
+                            <strong>
+                              {profile.display_name || "Unnamed user"}
+                              {isCurrentUser && (
+                                <span className="admin-users-you">You</span>
+                              )}
+                            </strong>
+
+                            <span>{profile.email || "No email available"}</span>
+                          </div>
                         </div>
+                      </td>
 
-                        <div className="admin-users-user-info">
-                          <strong>{user.display_name || "Unnamed user"}</strong>
-                          <span>{user.email || "No email available"}</span>
-                        </div>
-                      </div>
-                    </td>
-
-                    <td>
-                      <span
-                        className={`admin-users-role admin-users-role-${user.role}`}
-                      >
-                        {user.role}
-                      </span>
-                    </td>
-
-                    <td>{formatDate(user.created_at)}</td>
-
-                    <td className="admin-users-actions-cell">
-                      {user.role === "pending" ? (
-                        <button
-                          type="button"
-                          className="user-delete-button"
-                          title="Delete pending invitation"
-                          aria-label={`Delete invitation for ${
-                            user.email || user.display_name || "this user"
-                          }`}
-                          onClick={() => void deleteEditorInvite(user)}
-                          disabled={
-                            sendingInvite ||
-                            (!!deletingUserId && deletingUserId !== user.id)
-                          }
+                      <td>
+                        <span
+                          className={`admin-users-role admin-users-role-${profile.role}`}
                         >
-                          {deletingUserId === user.id ? (
-                            <span className="user-delete-loading">...</span>
-                          ) : (
-                            <Trash2 size={16} />
-                          )}
-                        </button>
-                      ) : (
-                        <span className="admin-users-no-action">—</span>
-                      )}
-                    </td>
-                  </tr>
-                ))}
+                          {profile.role}
+                        </span>
+                      </td>
+
+                      <td>{formatDate(profile.created_at)}</td>
+
+                      <td className="admin-users-actions-cell">
+                        {isCurrentUser ? (
+                          <span className="admin-users-no-action">
+                            Your account
+                          </span>
+                        ) : isPending ? (
+                          <button
+                            type="button"
+                            className="user-delete-button"
+                            title="Delete pending invitation"
+                            aria-label={`Delete invitation for ${
+                              profile.email || "this user"
+                            }`}
+                            onClick={() => void deleteUser(profile)}
+                            disabled={isBusy && !isWorking}
+                          >
+                            {isWorking ? (
+                              <span className="user-delete-loading">...</span>
+                            ) : (
+                              <Trash2 size={16} />
+                            )}
+                          </button>
+                        ) : (
+                          <div className="admin-users-action-group">
+                            <div className="admin-users-role-control">
+                              <select
+                                aria-label={`Change role for ${
+                                  profile.email || profile.display_name
+                                }`}
+                                value={
+                                  selectedRoles[profile.id] ?? profile.role
+                                }
+                                onChange={(e) =>
+                                  setSelectedRoles((previous) => ({
+                                    ...previous,
+                                    [profile.id]: e.target.value as
+                                      | "admin"
+                                      | "editor",
+                                  }))
+                                }
+                                disabled={isBusy}
+                              >
+                                <option value="admin">Admin</option>
+                                <option value="editor">Editor</option>
+                              </select>
+
+                              <button
+                                type="button"
+                                className="admin-users-save-role"
+                                onClick={() => void changeUserRole(profile)}
+                                disabled={
+                                  isBusy ||
+                                  selectedRoles[profile.id] === undefined ||
+                                  selectedRoles[profile.id] === profile.role
+                                }
+                              >
+                                {isWorking ? "Saving..." : "Save"}
+                              </button>
+                            </div>
+
+                            {isEditor && (
+                              <button
+                                type="button"
+                                className="user-delete-button"
+                                title="Delete editor account"
+                                aria-label={`Delete account for ${
+                                  profile.email || "this editor"
+                                }`}
+                                onClick={() => void deleteUser(profile)}
+                                disabled={isBusy}
+                              >
+                                <Trash2 size={16} />
+                              </button>
+                            )}
+
+                            {isAdmin && (
+                              <span
+                                className="admin-users-protected"
+                                title="Demote this administrator to editor before deleting the account."
+                              >
+                                <Shield size={15} />
+                              </span>
+                            )}
+                          </div>
+                        )}
+                      </td>
+                    </tr>
+                  );
+                })}
               </tbody>
             </table>
           </div>
         )}
+
+        <div className="admin-users-directory-note">
+          <Shield size={15} />
+          <p>
+            Administrator accounts are protected from direct deletion. The last
+            remaining administrator cannot be demoted.
+          </p>
+        </div>
       </section>
     </div>
   );
